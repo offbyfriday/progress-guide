@@ -114,7 +114,7 @@ class QuestPages
 		if (following)
 		{
 			page.heading("Do This Now");
-			GuideContent.liveStep(page, state.questStep);
+			content.liveStep(page, state.questStep, state);
 		}
 		if (quest.equals(RECIPE))
 		{
@@ -131,9 +131,17 @@ class QuestPages
 			danger(page, quest, guide, state);
 		}
 		checks(page, "Requirements", guide.getNeeds(), state);
-		items(page, "Items to Bring", guide.getItems(), state);
+		items(page, "Items to Bring", quest, guide.getItems(), state);
 		checks(page, "Recommended", guide.getRecommended(), state);
-		items(page, "Useful Items", guide.getUsefulItems(), state);
+		items(page, "Useful Items", quest, guide.getUsefulItems(), state);
+		story(page, guide, state);
+		return page;
+	}
+
+	/** What to know, the steps from start to end with the current part in yellow, and the rewards */
+	private void story(Page page, QuestGuide guide, PlayerState state)
+	{
+		String now = following(guide.getQuest(), state) && state.questStep.getPart() != null ? state.questStep.getPart() : "";
 		if (!guide.getNotes().isEmpty())
 		{
 			page.heading("Good to Know");
@@ -146,7 +154,7 @@ class QuestPages
 			{
 				Page steps = new Page("", null, Mark.NONE, null);
 				part.getSteps().forEach(step -> steps.text("- " + step, Palette.TEXT));
-				page.text(part.getName(), Palette.ORANGE).details(steps.blocks);
+				page.text(part.getName(), now.equals(part.getName()) ? Palette.YELLOW : Palette.ORANGE).details(steps.blocks);
 			}
 		}
 		if (!guide.getRewards().isEmpty())
@@ -154,7 +162,37 @@ class QuestPages
 			page.heading("Rewards");
 			guide.getRewards().forEach(reward -> page.text(reward, Palette.TEXT));
 		}
-		return page;
+	}
+
+	private static void fights(Page page, QuestGuide guide)
+	{
+		page.heading("Fights");
+		guide.getFights().forEach(fight -> page.text(fight, Palette.RED));
+	}
+
+	/** Everything about a quest but its items, for the sidebar */
+	void about(Page page, String quest, QuestGuide guide, PlayerState state)
+	{
+		if (following(quest, state))
+		{
+			page.heading("Do This Now");
+			content.liveStep(page, state.questStep, state);
+		}
+		else if (state.guides.contains(quest))
+		{
+			page.text("Follow This Quest", Palette.ORANGE).icon("quest").action("follow:" + quest);
+		}
+		if (guide == null)
+		{
+			return;
+		}
+		if (!guide.getFights().isEmpty())
+		{
+			fights(page, guide);
+		}
+		checks(page, "Requirements", guide.getNeeds(), state);
+		checks(page, "Recommended", guide.getRecommended(), state);
+		story(page, guide, state);
 	}
 
 	/** A quest is never a safe place to die, so its fights come first */
@@ -165,8 +203,7 @@ class QuestPages
 		page.text(known, Palette.RED);
 		if (!guide.getFights().isEmpty())
 		{
-			page.heading("Fights");
-			guide.getFights().forEach(fight -> page.text(fight, Palette.RED));
+			fights(page, guide);
 			page.text(known == null ? state.deathCost() : null, Palette.RED);
 		}
 	}
@@ -210,7 +247,7 @@ class QuestPages
 		}
 	}
 
-	private void items(Page page, String heading, List<Entry> entries, PlayerState state)
+	private void items(Page page, String heading, String quest, List<Entry> entries, PlayerState state)
 	{
 		if (entries.isEmpty())
 		{
@@ -232,6 +269,10 @@ class QuestPages
 				page.struck(entry.getText(), false);
 			}
 			page.icon(data.icon(entry));
+			if (!entry.getOptions().isEmpty() && (!state.bankKnown || Loadout.place(entry, state) == Place.MISSING))
+			{
+				page.howTo(data.howToGet(entry, quest, state));
+			}
 		}
 	}
 

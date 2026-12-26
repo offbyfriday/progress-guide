@@ -1,6 +1,8 @@
 package com.progressguide;
 
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 
@@ -47,6 +49,30 @@ class Setup
 	/** Steps the player doesn't want now */
 	Set<String> skipped = new LinkedHashSet<>();
 
+	/** The ways to train the player chose over the guide's, by skill */
+	Map<String, String> training = new LinkedHashMap<>();
+
+	/** The teleports the player switched on or off, by id. The rest follow what the game says. */
+	Map<String, Boolean> travel = new LinkedHashMap<>();
+	/** Where the player says their house is, or null for what the game says */
+	String house;
+
+	/** Chooses how to train these skills. Null leaves it to the guide again. */
+	void train(String skills, String way)
+	{
+		for (String skill : skills.split("\\+"))
+		{
+			if (way == null)
+			{
+				training.remove(skill);
+			}
+			else
+			{
+				training.put(skill, way);
+			}
+		}
+	}
+
 	boolean isComplete()
 	{
 		return goal != null && care != null && attention != null;
@@ -75,6 +101,20 @@ class Setup
 				{
 					skipped.add(part[1]);
 				}
+				break;
+			case "travel":
+				String[] means = part[1].split("=", 2);
+				if (means[1].isEmpty())
+				{
+					travel.remove(means[0]);
+				}
+				else
+				{
+					travel.put(means[0], Boolean.valueOf(means[1]));
+				}
+				break;
+			case "house":
+				house = part[1].isEmpty() ? null : part[1];
 				break;
 			case "restore":
 				skipped.clear();

@@ -111,7 +111,7 @@ class GuideInput implements MouseListener, MouseWheelListener, KeyListener
 	public void keyPressed(KeyEvent event)
 	{
 		// While searching, Escape only ends the search
-		if (event.getKeyCode() == KeyEvent.VK_ESCAPE && window.isVisible() && !window.isTyping())
+		if (event.getKeyCode() == KeyEvent.VK_ESCAPE && window.isVisible() && !window.isTyping() && !window.isAsking())
 		{
 			window.setVisible(false);
 			event.consume();

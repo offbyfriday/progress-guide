@@ -373,4 +373,97 @@ public class RoutePickerTest
 			}
 		}
 	}
+
+	private static PlayerState fighter()
+	{
+		PlayerState state = Players.fresh(Account.HARDCORE);
+		Players.levels(state, 62);
+		for (String quest : List.of("The Corsair Curse", "Dragon Slayer I", "Lost City", "Holy Grail", "Fight Arena", "Waterfall Quest", "Children of the Sun"))
+		{
+			state.quests.put(quest, QuestState.FINISHED);
+		}
+		return state;
+	}
+
+	private static Topic trains(Route route, String skill)
+	{
+		return route.training.stream().filter(topic -> List.of(topic.subtitle.split(", ")).contains(skill)).findFirst().orElseThrow();
+	}
+
+	@Test
+	public void trainsTheWayThePlayerChose()
+	{
+		PlayerState state = fighter();
+		RoutePicker picker = new RoutePicker(library);
+		Setup setup = Players.setup("cape", Care.SAFE, Attention.SOME);
+		Topic usual = trains(picker.pick(state, setup), "Strength");
+		assertEquals("Nightmare Zone", usual.title);
+		assertTrue(usual.choices.ways.keySet().containsAll(List.of("Gemstone Crab", "Moss Giants", "Your Slayer Task", "Sand Crabs")));
+		assertFalse("needs Bone Voyage", usual.choices.ways.containsKey("Ammonite Crabs"));
+
+		setup.train(usual.choices.key, "Moss Giants");
+		Topic chosen = trains(picker.pick(state, setup), "Strength");
+		assertEquals("Moss Giants", chosen.title);
+		assertEquals("Nightmare Zone", chosen.choices.usual);
+		assertFalse("the death warning of the new place", chosen.safe);
+
+		setup.train(chosen.choices.key, null);
+		assertEquals("Nightmare Zone", trains(picker.pick(state, setup), "Strength").title);
+	}
+
+	@Test
+	public void combatStepsOfTheRouteFollowTheChoice()
+	{
+		PlayerState state = Players.maxed(Account.HARDCORE, library);
+		state.quests.put("Dragon Slayer II", QuestState.NOT_STARTED);
+		List.of("Attack", "Strength", "Defence", "Hitpoints", "Ranged", "Magic", "Prayer").forEach(skill -> Players.level(state, skill, 62));
+		RoutePicker picker = new RoutePicker(library);
+		Setup setup = Players.setup("cape", Care.SAFE, Attention.SOME);
+		Topic step = picker.pick(state, setup).steps.stream().filter(topic -> topic.title.startsWith("Combat to ")).findFirst()
+			.orElseThrow(() -> new AssertionError(picker.pick(state, setup).steps.stream().map(topic -> topic.title).collect(Collectors.toList())));
+		setup.train(step.choices.key, "Gemstone Crab");
+		Topic after = picker.pick(state, setup).steps.stream().filter(topic -> topic.title.equals(step.title)).findFirst().orElseThrow();
+		assertEquals("Gemstone Crab", after.choices.now);
+		assertTrue(after.body.toString(), after.body.stream().anyMatch(line -> line.startsWith("Gemstone Crab. ")));
+	}
+
+	@Test
+	public void outgrownChoicesFallBackToTheGuide()
+	{
+		PlayerState state = fighter();
+		Players.levels(state, 80);
+		Setup setup = Players.setup("cape", Care.SAFE, Attention.SOME);
+		setup.train("Strength", "Sand Crabs");
+		assertEquals("Nightmare Zone", trains(new RoutePicker(library).pick(state, setup), "Strength").title);
+	}
+
+	@Test
+	public void theGuideNeverPicksTheExtraWaysItself()
+	{
+		for (int level : new int[]{1, 20, 40, 60, 80})
+		{
+			for (Attention attention : Attention.values())
+			{
+				PlayerState state = Players.fresh(Account.HARDCORE);
+				Players.levels(state, level);
+				Set<String> shown = new RoutePicker(library).pick(state, Players.setup("cape", Care.FAST, attention)).training.stream().map(topic -> topic.title).collect(Collectors.toSet());
+				assertTrue(shown.toString(), library.methods.stream().filter(method -> method.extra).noneMatch(method -> shown.contains(method.title)));
+			}
+		}
+		assertTrue("titles are parts of a click", library.methods.stream().noneMatch(method -> method.title.contains("/")));
+	}
+
+	@Test
+	public void afterTheGlovesComesTheSongOfTheElves()
+	{
+		assertEquals("elves", library.goal("gloves").then);
+		library.goals.stream().filter(goal -> goal.then != null).forEach(goal -> assertNotNull(goal.id, library.goal(goal.then)));
+		PlayerState state = fighter();
+		Route route = new RoutePicker(library).pick(state, Players.setup("elves", Care.SAFE, Attention.SOME));
+		assertTrue(route.skillGoals.stream().anyMatch(want -> want.skill.equals("Herblore") && want.level >= 70));
+		assertTrue(route.total > 20);
+		state.setup = Players.setup("gloves", Care.SAFE, Attention.SOME);
+		Page page = new SetupPages(library).empty(state);
+		assertTrue(page.blocks.stream().anyMatch(block -> "setup:goal=elves".equals(block.getAction()) && "Go On With Song of the Elves".equals(block.getText())));
+	}
 }

@@ -152,7 +152,7 @@ class ProgressPages
 		if (state.history.size() > 1)
 		{
 			String first = state.history.firstKey();
-			page.text(String.format("Up %,d levels since %s", state.totalLevel() - state.history.get(first), GuideWindow.day(first)), Palette.TEXT);
+			page.text(String.format("Up %,d levels since %s", state.totalLevel() - state.history.get(first), PagePainter.day(first)), Palette.TEXT);
 		}
 		return page;
 	}

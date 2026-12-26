@@ -2868,10 +2868,11 @@
    "hours": 0.9,
    "icon": "quest",
    "bring": [
-    "Bronze axe",
+    "?Bronze axe",
     "Knife",
-    "~Combat gear",
-    "~Plenty of food"
+    "~Runes for Fire Strike",
+    "~Plenty of food",
+    "~Leave weapons and armour in the bank. Entrana lets none in."
    ]
   },
   {
@@ -3989,8 +3990,7 @@
    "hours": 0.4,
    "icon": "quest",
    "bring": [
-    "~Combat gear",
-    "~Some food"
+    "~Nothing. You start with an empty bag and nothing worn."
    ]
   },
   {
@@ -5069,7 +5069,8 @@
     "Earth rune*6=earth runes",
     "Water rune*6=water runes",
     "~Combat gear",
-    "~Plenty of food"
+    "~Plenty of food",
+    "~Leave gear, runes and logs in the bank for Glarial's tomb"
    ]
   },
   {
@@ -9790,6 +9791,209 @@
   },
   {
    "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Ranged",
+    "Magic",
+    "Hitpoints"
+   ],
+   "title": "Rock Crabs",
+   "low": 10,
+   "high": 60,
+   "how": "They hit for 1 at most. After ten minutes they lose interest, so walk away and come back.",
+   "where": "The coast north of Rellekka.",
+   "strength": 8,
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Some food"
+   ]
+  },
+  {
+   "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Ranged",
+    "Magic",
+    "Hitpoints"
+   ],
+   "title": "Experiments",
+   "low": 20,
+   "high": 70,
+   "attention": 1,
+   "how": "The level 25 ones have many hitpoints and rarely hit you.",
+   "where": "The cave under the graveyard at Fenkenstrain's Castle.",
+   "rules": [
+    "quest:Creature of Fenkenstrain"
+   ],
+   "strength": 15,
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Some food"
+   ]
+  },
+  {
+   "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Hitpoints"
+   ],
+   "title": "Hill Giants",
+   "low": 20,
+   "high": 65,
+   "attention": 1,
+   "how": "Level 28. They drop big bones, and giant keys for Obor.",
+   "where": "Edgeville Dungeon, south of the Wilderness gate.",
+   "free": true,
+   "strength": 28,
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Some food",
+    "Brass key"
+   ]
+  },
+  {
+   "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Hitpoints"
+   ],
+   "title": "Your Slayer Task",
+   "low": 20,
+   "high": 99,
+   "attention": 1,
+   "how": "Get a task and train Slayer at the same time.",
+   "where": "The Slayer tab says which master to go to.",
+   "strength": 40,
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Plenty of food",
+    "~A teleport out",
+    "~What your monster needs. The Slayer tab has a list for each one."
+   ]
+  },
+  {
+   "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Hitpoints"
+   ],
+   "title": "Fire Giants",
+   "low": 60,
+   "high": 99,
+   "attention": 1,
+   "how": "Level 86. They drop rune scimitars and fire battlestaves.",
+   "where": "Waterfall Dungeon, west of Baxtorian Falls.",
+   "rules": [
+    "quest:Waterfall Quest"
+   ],
+   "strength": 86,
+   "watch": "They hit up to 11, and several can attack you at once.",
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Plenty of food",
+    "~A teleport out",
+    "Rope"
+   ]
+  },
+  {
+   "skills": [
+    "Attack",
+    "Strength",
+    "Defence",
+    "Hitpoints"
+   ],
+   "title": "Scurrius",
+   "low": 60,
+   "high": 80,
+   "attention": 3,
+   "how": "A rat boss for combat level 60 to 90. His spine makes a strong weapon against rats.",
+   "where": "Varrock Sewers. Take the manhole east of the palace.",
+   "rules": [
+    "combat:60",
+    "skill:Prayer:43"
+   ],
+   "strength": 80,
+   "watch": "He hits up to 22 with falling rocks, so keep moving.",
+   "extra": true,
+   "wear": [
+    "Berserker helm",
+    "Ardougne cloak 1",
+    "Strength amulet (t)",
+    "Dragon scimitar",
+    "Rune platebody",
+    "Adamant kiteshield",
+    "Rune platelegs",
+    "Rogue gloves",
+    "Climbing boots"
+   ],
+   "bring": [
+    "~Plenty of food",
+    "~A teleport out",
+    "~Prayer potions"
+   ]
+  },
+  {
+   "skills": [
     "Magic"
    ],
    "title": "Splash on a Weak Monster",
@@ -10151,15 +10355,15 @@
    ],
    "title": "Lobsters",
    "low": 40,
-   "high": 60,
+   "high": 80,
    "attention": 1,
-   "how": "Good early food.",
-   "where": "Musa Point on Karamja.",
+   "how": "Good food to save up and cook in one go.",
+   "where": "Musa Point on Karamja, or Catherby for members. The Fishing Guild opens at 68.",
    "free": true,
    "wear": [],
    "bring": [
     "Lobster pot",
-    "Coins*100=coins, for the boat to Karamja"
+    "Coins*100=coins, if you take the boat to Karamja"
    ]
   },
   {
@@ -11066,7 +11270,7 @@
     "Graceful gloves"
    ],
    "bring": [
-    "~Traps for your rumour: box traps, a butterfly net, a noose wand or a teasing stick",
+    "~Traps for your rumour: box traps, an insect net, a noose wand or a teasing stick",
     "Fletching knife/Knife",
     "~Logs, for deadfalls"
    ]
@@ -11204,8 +11408,7 @@
     "Hammer",
     "Saw",
     "Steel bar*4=steel bars",
-    "~20 of the best planks you can use",
-    "~Teleports to Falador, Varrock and Ardougne"
+    "~20 of the best planks you can use"
    ]
   },
   {
@@ -11512,7 +11715,8 @@
     "Ranged": 40,
     "Magic": 55
    },
-   "icon": "item:3853"
+   "icon": "item:3853",
+   "then": "gloves"
   },
   {
    "id": "gloves",
@@ -11522,7 +11726,20 @@
     "barrows-gloves"
    ],
    "skills": {},
-   "icon": "item:7462"
+   "icon": "item:7462",
+   "then": "elves"
+  },
+  {
+   "id": "elves",
+   "name": "Song of the Elves",
+   "about": "The city of Prifddinas, with Barrows gloves on the way.",
+   "steps": [
+    "barrows-gloves",
+    "quest:Song of the Elves"
+   ],
+   "skills": {},
+   "icon": "item:23962",
+   "then": "boss"
   },
   {
    "id": "cape",
@@ -11732,7 +11949,8 @@
     "quest:The Graveyard"
    ],
    "skills": {},
-   "icon": "item:9813"
+   "icon": "item:9813",
+   "then": "max"
   },
   {
    "id": "diary",
@@ -11789,7 +12007,8 @@
     "diary:Wilderness:Elite"
    ],
    "skills": {},
-   "icon": "item:19476"
+   "icon": "item:19476",
+   "then": "cape"
   },
   {
    "id": "boss",
@@ -11821,7 +12040,8 @@
     "Prayer": 74,
     "Hitpoints": 80
    },
-   "icon": "item:6570"
+   "icon": "item:6570",
+   "then": "slayer"
   },
   {
    "id": "slayer",
@@ -11846,7 +12066,8 @@
     "Prayer": 70,
     "Magic": 70
    },
-   "icon": "item:11864"
+   "icon": "item:11864",
+   "then": "boss"
   },
   {
    "id": "max",
@@ -11888,5 +12109,1661 @@
    "Tombs of Amascut and Theatre of Blood",
    "The whole Wilderness, and anything not listed as safe"
   ]
+ },
+ "sessions": [
+  {
+   "name": "Raw fish to cook",
+   "skill": "Cooking",
+   "doing": "cooking",
+   "hour": 1400,
+   "span": 25,
+   "cap": 40,
+   "ways": [
+    "Cook at the Rogues' Den",
+    "Cook Your Fish"
+   ],
+   "fill": [
+    "Lobsters",
+    "Karambwans",
+    "Fish Lobsters"
+   ],
+   "save": "Fish more first, then cook it all in one go.",
+   "items": [
+    {
+     "name": "Raw salmon",
+     "level": 25
+    },
+    {
+     "name": "Raw tuna",
+     "level": 30
+    },
+    {
+     "name": "Raw rainbow fish",
+     "level": 35
+    },
+    {
+     "name": "Raw lobster",
+     "level": 40
+    },
+    {
+     "name": "Raw bass",
+     "level": 43
+    },
+    {
+     "name": "Raw swordfish",
+     "level": 45
+    },
+    {
+     "name": "Raw swordtip squid",
+     "level": 56
+    },
+    {
+     "name": "Raw monkfish",
+     "level": 62
+    },
+    {
+     "name": "Raw giant krill",
+     "level": 69
+    },
+    {
+     "name": "Raw jumbo squid",
+     "level": 71
+    },
+    {
+     "name": "Raw haddock",
+     "level": 73
+    },
+    {
+     "name": "Raw yellowfin",
+     "level": 79
+    },
+    {
+     "name": "Raw shark",
+     "level": 80
+    },
+    {
+     "name": "Raw sea turtle",
+     "level": 82
+    },
+    {
+     "name": "Raw halibut",
+     "level": 83
+    },
+    {
+     "name": "Raw anglerfish",
+     "level": 84
+    },
+    {
+     "name": "Raw bluefin",
+     "level": 87
+    },
+    {
+     "name": "Raw dark crab",
+     "level": 90
+    },
+    {
+     "name": "Raw manta ray",
+     "level": 91
+    },
+    {
+     "name": "Raw marlin",
+     "level": 91
+    },
+    {
+     "name": "Raw trout",
+     "level": 15
+    },
+    {
+     "name": "Raw karambwan",
+     "level": 30,
+     "always": true
+    }
+   ]
+  },
+  {
+   "name": "Logs to fletch",
+   "skill": "Fletching",
+   "doing": "fletching",
+   "hour": 1800,
+   "span": 20,
+   "cap": 70,
+   "ways": [
+    "Longbows and Shortbows",
+    "Make Yew Longbows"
+   ],
+   "fill": [
+    "Woodcutting Guild",
+    "Trees, Oaks and Willows",
+    "Yews in the Woodcutting Guild"
+   ],
+   "save": "Chop more first, then fletch it all in one go.",
+   "items": [
+    {
+     "name": "Oak logs",
+     "level": 20
+    },
+    {
+     "name": "Willow logs",
+     "level": 35
+    },
+    {
+     "name": "Maple logs",
+     "level": 50
+    },
+    {
+     "name": "Yew logs",
+     "level": 65
+    },
+    {
+     "name": "Magic logs",
+     "level": 80
+    }
+   ]
+  },
+  {
+   "name": "Logs to burn",
+   "skill": "Firemaking",
+   "doing": "burning",
+   "hour": 665,
+   "span": 20,
+   "cap": 60,
+   "ways": [
+    "Campfire"
+   ],
+   "fill": [],
+   "save": "Chop more first, then burn it all in one go.",
+   "items": [
+    {
+     "name": "Willow logs",
+     "level": 30
+    },
+    {
+     "name": "Teak logs",
+     "level": 35
+    },
+    {
+     "name": "Arctic pine logs",
+     "level": 42
+    },
+    {
+     "name": "Maple logs",
+     "level": 45
+    },
+    {
+     "name": "Mahogany logs",
+     "level": 50
+    },
+    {
+     "name": "Yew logs",
+     "level": 60
+    },
+    {
+     "name": "Magic logs",
+     "level": 75
+    },
+    {
+     "name": "Redwood logs",
+     "level": 90
+    }
+   ]
+  },
+  {
+   "name": "Gold to work with",
+   "skill": "Crafting",
+   "doing": "jewellery making",
+   "hour": 1400,
+   "span": 99,
+   "cap": 0,
+   "ways": [
+    "Jewellery From Your Gold Bars"
+   ],
+   "fill": [],
+   "save": "Save more gold first. Your gold ore counts, once you smelt it.",
+   "items": [
+    {
+     "name": "Gold bar",
+     "level": 5
+    },
+    {
+     "name": "Gold ore",
+     "level": 5
+    }
+   ]
+  },
+  {
+   "name": "Glass to blow",
+   "skill": "Crafting",
+   "doing": "glassblowing",
+   "hour": 1750,
+   "span": 99,
+   "cap": 0,
+   "ways": [
+    "Blow Glass"
+   ],
+   "fill": [],
+   "save": "Make more molten glass first, then blow it all in one go.",
+   "items": [
+    {
+     "name": "Molten glass",
+     "level": 1
+    }
+   ]
+  },
+  {
+   "name": "Flax to spin",
+   "skill": "Crafting",
+   "doing": "spinning",
+   "hour": 1430,
+   "span": 99,
+   "cap": 0,
+   "ways": [
+    "Spin Flax"
+   ],
+   "fill": [],
+   "save": "Pick more flax first, then spin it all in one go.",
+   "items": [
+    {
+     "name": "Flax",
+     "level": 10
+    }
+   ]
+  },
+  {
+   "name": "Steel for cannonballs",
+   "skill": "Smithing",
+   "doing": "cannonballs",
+   "hour": 600,
+   "span": 99,
+   "cap": 0,
+   "ways": [
+    "Cannonballs"
+   ],
+   "fill": [],
+   "save": "Save more steel bars first, then do it all in one go.",
+   "items": [
+    {
+     "name": "Steel bar",
+     "level": 35
+    }
+   ]
+  },
+  {
+   "name": "Bars to smith",
+   "skill": "Smithing",
+   "doing": "smithing",
+   "hour": 1060,
+   "span": 35,
+   "cap": 50,
+   "ways": [
+    "Smith at an Anvil"
+   ],
+   "fill": [],
+   "save": "Smelt more bars first, then smith them all in one go.",
+   "items": [
+    {
+     "name": "Bronze bar",
+     "level": 1
+    },
+    {
+     "name": "Iron bar",
+     "level": 15
+    },
+    {
+     "name": "Steel bar",
+     "level": 30
+    },
+    {
+     "name": "Mithril bar",
+     "level": 50
+    },
+    {
+     "name": "Adamantite bar",
+     "level": 70
+    },
+    {
+     "name": "Runite bar",
+     "level": 85
+    }
+   ]
+  },
+  {
+   "name": "Metal for the foundry",
+   "skill": "Smithing",
+   "doing": "sword making",
+   "hour": 400,
+   "span": 35,
+   "cap": 50,
+   "ways": [
+    "Giants' Foundry"
+   ],
+   "fill": [
+    "Motherlode Mine"
+   ],
+   "save": "Mine and smelt more first. Your ore counts.",
+   "items": [
+    {
+     "name": "Bronze bar",
+     "level": 1
+    },
+    {
+     "name": "Iron bar",
+     "level": 15
+    },
+    {
+     "name": "Iron ore",
+     "level": 15
+    },
+    {
+     "name": "Steel bar",
+     "level": 30
+    },
+    {
+     "name": "Mithril bar",
+     "level": 50
+    },
+    {
+     "name": "Mithril ore",
+     "level": 50
+    },
+    {
+     "name": "Adamantite bar",
+     "level": 70
+    },
+    {
+     "name": "Adamantite ore",
+     "level": 70
+    },
+    {
+     "name": "Runite bar",
+     "level": 85
+    },
+    {
+     "name": "Runite ore",
+     "level": 85
+    }
+   ]
+  },
+  {
+   "name": "Planks to use",
+   "skill": "Construction",
+   "doing": "repair jobs",
+   "hour": 500,
+   "span": 35,
+   "cap": 50,
+   "ways": [
+    "Mahogany Homes"
+   ],
+   "fill": [],
+   "save": "Chop more first. Your logs count, because the sawmill turns them into planks.",
+   "items": [
+    {
+     "name": "Plank",
+     "level": 1
+    },
+    {
+     "name": "Logs",
+     "level": 1
+    },
+    {
+     "name": "Oak plank",
+     "level": 20
+    },
+    {
+     "name": "Oak logs",
+     "level": 20
+    },
+    {
+     "name": "Teak plank",
+     "level": 50
+    },
+    {
+     "name": "Teak logs",
+     "level": 50
+    },
+    {
+     "name": "Mahogany plank",
+     "level": 70
+    },
+    {
+     "name": "Mahogany logs",
+     "level": 70
+    }
+   ]
+  }
+ ],
+ "travel": {
+  "means": [
+   {
+    "id": "house",
+    "name": "Teleport to House",
+    "icon": "Teleport to house",
+    "auto": [
+     [
+      "skill:Magic:40"
+     ],
+     [
+      "owned:Teleport to house:1:it"
+     ]
+    ],
+    "needs": "40 Magic or a tablet"
+   },
+   {
+    "id": "spells",
+    "name": "Teleport Spells",
+    "icon": "Law rune",
+    "auto": [
+     [
+      "skill:Magic:25"
+     ]
+    ],
+    "needs": "25 Magic"
+   },
+   {
+    "id": "tablets",
+    "name": "Teleport Tablets",
+    "icon": "Varrock teleport",
+    "auto": [
+     [
+      "owned:Varrock teleport:1:it"
+     ],
+     [
+      "owned:Falador teleport:1:it"
+     ],
+     [
+      "owned:Ardougne teleport:1:it"
+     ],
+     [
+      "owned:Camelot teleport:1:it"
+     ]
+    ],
+    "needs": "A tablet"
+   },
+   {
+    "id": "fairy",
+    "name": "Fairy Rings",
+    "icon": "Dramen staff",
+    "auto": [
+     [
+      "begun:Fairytale II - Cure a Queen"
+     ]
+    ],
+    "needs": "Fairytale II started"
+   },
+   {
+    "id": "cloak",
+    "name": "Ardougne Cloak",
+    "icon": "Ardougne cloak 1",
+    "auto": [
+     [
+      "diary:Ardougne:Easy"
+     ]
+    ],
+    "needs": "The easy Ardougne diary"
+   },
+   {
+    "id": "ring",
+    "name": "Explorer's Ring 2 or Better",
+    "icon": "Explorer's ring 2",
+    "auto": [
+     [
+      "diary:Lumbridge & Draynor:Medium"
+     ]
+    ],
+    "needs": "The medium Lumbridge diary"
+   },
+   {
+    "id": "skills",
+    "name": "Skills Necklace",
+    "icon": "Skills necklace(4)",
+    "auto": [
+     [
+      "owned:Skills necklace(1)/Skills necklace(2)/Skills necklace(3)/Skills necklace(4)/Skills necklace(5)/Skills necklace(6):1:it"
+     ]
+    ],
+    "needs": "A charged one"
+   },
+   {
+    "id": "wealth",
+    "name": "Ring of Wealth",
+    "icon": "Ring of wealth (5)",
+    "auto": [
+     [
+      "owned:Ring of wealth (1)/Ring of wealth (2)/Ring of wealth (3)/Ring of wealth (4)/Ring of wealth (5):1:it"
+     ]
+    ],
+    "needs": "A charged one"
+   },
+   {
+    "id": "memoirs",
+    "name": "Kharedst's Memoirs",
+    "icon": "Kharedst's memoirs",
+    "auto": [
+     [
+      "quest:The Depths of Despair",
+      "owned:Kharedst's memoirs/Book of the dead:1:it"
+     ]
+    ],
+    "needs": "The Depths of Despair"
+   },
+   {
+    "id": "xeric",
+    "name": "Xeric's Talisman",
+    "icon": "Xeric's talisman",
+    "auto": [
+     [
+      "owned:Xeric's talisman:1:it"
+     ]
+    ],
+    "needs": "A charged one"
+   }
+  ],
+  "houses": {
+   "1": "Rimmington",
+   "2": "Taverley",
+   "3": "Pollnivneach",
+   "4": "Rellekka",
+   "5": "Brimhaven",
+   "6": "Yanille",
+   "8": "Hosidius",
+   "9": "Prifddinas",
+   "13": "Aldarin"
+  },
+  "ways": {
+   "Mahogany Homes": [
+    {
+     "to": "Falador",
+     "how": "use your ring of wealth to Falador Park.",
+     "means": [
+      "wealth"
+     ],
+     "bring": [
+      "Ring of wealth (5)/Ring of wealth (4)/Ring of wealth (3)/Ring of wealth (2)/Ring of wealth (1)=ring of wealth"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "cast Falador Teleport.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:37"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "break a Falador tablet.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Falador teleport"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "use your skills necklace to the Mining Guild.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Varrock",
+     "how": "cast Varrock Teleport.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:25"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Varrock",
+     "how": "break a Varrock tablet.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Varrock teleport"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "use your Ardougne cloak, then run north into the city.",
+     "means": [
+      "cloak"
+     ],
+     "wear": [
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "cast Ardougne Teleport.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:51",
+      "quest:Plague City"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "break an Ardougne tablet.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Ardougne teleport"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Ardougne cloak, run east past the Tower of Life to fairy ring DJP, and dial AKR. Then run north-west into town.",
+     "means": [
+      "fairy",
+      "cloak"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring",
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run north-west into town.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run north-east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Farm Runs": [
+    {
+     "to": "Falador",
+     "how": "use your explorer's ring to the cabbage patch.",
+     "means": [
+      "ring"
+     ],
+     "bring": [
+      "Explorer's ring 2/Explorer's ring 3/Explorer's ring 4"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "cast Falador Teleport, then run south.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:37"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "break a Falador tablet, then run south.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Falador teleport"
+     ]
+    },
+    {
+     "to": "Morytania",
+     "how": "use your Ectophial, then run west.",
+     "rules": [
+      "quest:Ghosts Ahoy"
+     ]
+    },
+    {
+     "to": "Catherby",
+     "how": "cast Camelot Teleport, then run east.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:45"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes"
+     ]
+    },
+    {
+     "to": "Catherby",
+     "how": "break a Camelot tablet, then run east.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Camelot teleport"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "use the farm teleport on your Ardougne cloak.",
+     "means": [
+      "cloak"
+     ],
+     "rules": [
+      "diary:Ardougne:Medium"
+     ],
+     "wear": [
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "cast Ardougne Teleport, then run north.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:51",
+      "quest:Plague City"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "break an Ardougne tablet, then run north.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Ardougne teleport"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "use your Ardougne cloak, then run north past the city.",
+     "means": [
+      "cloak"
+     ],
+     "wear": [
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside, then run to the patch.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside, then run to the patch.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums, then run to the patch.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade, then run to the patch.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "run to fairy ring BLR by the Legends' Guild and dial AKR. Then run west.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Farm Run and Contract": [
+    {
+     "to": "Falador",
+     "how": "use your explorer's ring to the cabbage patch.",
+     "means": [
+      "ring"
+     ],
+     "bring": [
+      "Explorer's ring 2/Explorer's ring 3/Explorer's ring 4"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "cast Falador Teleport, then run south.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:37"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Falador",
+     "how": "break a Falador tablet, then run south.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Falador teleport"
+     ]
+    },
+    {
+     "to": "Morytania",
+     "how": "use your Ectophial, then run west.",
+     "rules": [
+      "quest:Ghosts Ahoy"
+     ]
+    },
+    {
+     "to": "Catherby",
+     "how": "cast Camelot Teleport, then run east.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:45"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes"
+     ]
+    },
+    {
+     "to": "Catherby",
+     "how": "break a Camelot tablet, then run east.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Camelot teleport"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "use the farm teleport on your Ardougne cloak.",
+     "means": [
+      "cloak"
+     ],
+     "rules": [
+      "diary:Ardougne:Medium"
+     ],
+     "wear": [
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "cast Ardougne Teleport, then run north.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:51",
+      "quest:Plague City"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "break an Ardougne tablet, then run north.",
+     "means": [
+      "tablets"
+     ],
+     "bring": [
+      "Ardougne teleport"
+     ]
+    },
+    {
+     "to": "Ardougne",
+     "how": "use your Ardougne cloak, then run north past the city.",
+     "means": [
+      "cloak"
+     ],
+     "wear": [
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside, then run to the patch.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside, then run to the patch.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums, then run to the patch.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade, then run to the patch.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "run to fairy ring BLR by the Legends' Guild and dial AKR. Then run west.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    },
+    {
+     "to": "Farming Guild",
+     "how": "use your skills necklace.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Farming Guild",
+     "how": "take a fairy ring and dial CIR, then run south-west.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    }
+   ],
+   "Farming Contracts": [
+    {
+     "to": "Farming Guild",
+     "how": "use your skills necklace.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Farming Guild",
+     "how": "take a fairy ring and dial CIR, then run south-west.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    }
+   ],
+   "Woodcutting Guild": [
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside, then run west to the guild.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside, then run west to the guild.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run west to the guild.",
+     "means": [
+      "fairy"
+     ],
+     "bring": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring. Bank it when you arrive"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport and run south.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Yews in the Woodcutting Guild": [
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside, then run west to the guild.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside, then run west to the guild.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run west to the guild.",
+     "means": [
+      "fairy"
+     ],
+     "bring": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring. Bank it when you arrive"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport and run south.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Tithe Farm": [
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Ardougne cloak, run east past the Tower of Life to fairy ring DJP, and dial AKR. Then run north-west into town.",
+     "means": [
+      "fairy",
+      "cloak"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring",
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run north-west into town.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run north-east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Fruit Stalls": [
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Ardougne cloak, run east past the Tower of Life to fairy ring DJP, and dial AKR. Then run north-west into town.",
+     "means": [
+      "fairy",
+      "cloak"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring",
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run north-west into town.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run north-east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ],
+   "Pineapple Pizzas in the Mess": [
+    {
+     "to": "Hosidius",
+     "how": "cast Teleport to House and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "rules": [
+      "skill:Magic:40"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Air rune*30=air runes",
+      "Earth rune*10=earth runes"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "break a house tablet and choose Outside.",
+     "means": [
+      "house"
+     ],
+     "bring": [
+      "Teleport to house"
+     ],
+     "house": "Hosidius"
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Kharedst's memoirs, Lunch by the Lancalliums.",
+     "means": [
+      "memoirs"
+     ],
+     "bring": [
+      "Kharedst's memoirs/Book of the dead"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Xeric's talisman to Xeric's Glade.",
+     "means": [
+      "xeric"
+     ],
+     "bring": [
+      "Xeric's talisman"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your Ardougne cloak, run east past the Tower of Life to fairy ring DJP, and dial AKR. Then run north-west into town.",
+     "means": [
+      "fairy",
+      "cloak"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring",
+      "Ardougne cloak 1/Ardougne cloak 2/Ardougne cloak 3/Ardougne cloak 4=Ardougne cloak, to teleport near Ardougne"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take a fairy ring and dial AKR, then run north-west into town.",
+     "means": [
+      "fairy"
+     ],
+     "wear": [
+      "Dramen staff/Lunar staff=Dramen or lunar staff, for the fairy ring"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "use your skills necklace to the Woodcutting Guild, then run north-east.",
+     "means": [
+      "skills"
+     ],
+     "wear": [
+      "Skills necklace(6)/Skills necklace(5)/Skills necklace(4)/Skills necklace(3)/Skills necklace(2)/Skills necklace(1)=skills necklace, to teleport to the guilds"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "cast Kourend Castle Teleport, run east past Kingstown and south after the bridge.",
+     "means": [
+      "spells"
+     ],
+     "rules": [
+      "skill:Magic:48",
+      "quest:Client of Kourend"
+     ],
+     "bring": [
+      "Law rune*10=law runes",
+      "Water rune*10=water runes",
+      "Fire rune*10=fire runes"
+     ]
+    },
+    {
+     "to": "Hosidius",
+     "how": "take the boat with Veos from the northern dock in Port Sarim, then run south."
+    }
+   ]
+  }
  }
 }

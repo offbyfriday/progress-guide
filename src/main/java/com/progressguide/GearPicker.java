@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +41,11 @@ class GearPicker
 	/** Below this most spells miss */
 	private static final int LOWEST_MAGIC = -15;
 	private static final int OPTIONS = 5;
+	/** Weapons that do nothing without charges, or only in one fight */
+	private static final Pattern UNREADY = Pattern.compile("(?i)uncharged|\\(u\\)|dawnbringer|dramen|lunar");
+	/** The strength of middling arrows and bolts, to compare bows with what is thrown */
+	private static final int LOADED = 64 + 60;
+	private static final int A_STACK = 100;
 	private static final String SLAYER_HELMET = "slayer helmet";
 	/** Gear against a monster's own attack that a Slayer helmet has built in */
 	private static final Set<String> BUILT_IN = Set.of("nose peg", "facemask", "earmuffs", "reinforced goggles", "spiny helmet");
@@ -97,7 +103,7 @@ class GearPicker
 		this.style = style;
 		this.automatic = automatic && state.bankKnown;
 		this.choices = choices;
-		if (!this.automatic)
+		if (!state.bankKnown)
 		{
 			return;
 		}
@@ -298,6 +304,84 @@ class GearPicker
 			best = gear.find(choice);
 		}
 		return new Pick(best == written ? token : best.name, slot, options.size() > 1 ? options : Collections.emptyList(), group);
+	}
+
+	/** The player's best gear of a style, weapon first, for guides that ask for combat gear and don't say which. Empty when that can't be told. */
+	List<Pick> combat(String set, Job job)
+	{
+		if (!automatic)
+		{
+			return Collections.emptyList();
+		}
+		List<Pick> picks = set.equals(MELEE) ? new ArrayList<>() : weapon(set);
+		boolean twoHanded = !picks.isEmpty() && gear.find(name(picks.get(0).token)).twoHanded;
+		Set<String> slots = new HashSet<>();
+		List<String> usual = gear.defaults.get(set).stream().filter(name -> slots.add(gear.find(name).slot))
+			.filter(name -> !twoHanded || !gear.find(name).slot.equals("shield")).collect(Collectors.toList());
+		wear(usual, job).stream().filter(pick ->
+		{
+			GearItem item = gear.find(name(pick.token));
+			return item != null && state.count(item.name) > 0 && score(item, set, job) > 0;
+		}).forEach(picks::add);
+		return picks;
+	}
+
+	/** The player's best ranged weapon with ammunition for it, or their best staff */
+	List<Pick> weapon(String set)
+	{
+		List<Pick> picks = new ArrayList<>();
+		String group = "Combat Gear - " + set.substring(0, 1).toUpperCase(Locale.ROOT) + set.substring(1);
+		usable.getOrDefault("weapon", List.of()).stream().filter(item -> !UNREADY.matcher(item.name).find())
+			.filter(item -> set.equals(MAGIC) ? item.magic > 0 : item.ranged > 0 && (loads(item) || isThrown(item)))
+			.max(Comparator.comparingDouble(item -> set.equals(MAGIC) ? item.magic + item.magicDamage * 5 : (item.ranged + 64.0) * (loads(item) ? LOADED : item.rangedStrength + 64) / Math.max(1, item.speed)))
+			.ifPresent(item ->
+			{
+				picks.add(asWritten(item.name, group));
+				List<String> ammunition = set.equals(MAGIC) ? null : Remark.ammunition(item.name, state);
+				if (ammunition != null)
+				{
+					picks.add(asWritten(String.join("/", ammunition), group));
+				}
+			});
+		return picks;
+	}
+
+	private boolean loads(GearItem weapon)
+	{
+		List<String> ammunition = Remark.ammunition(weapon.name, state);
+		return ammunition == null ? weapon.name.matches("(?i)crystal bow.*|bow of faerdhinen.*|toxic blowpipe.*") : !ammunition.isEmpty();
+	}
+
+	/** Knives, darts and axes, when there are enough of them */
+	private boolean isThrown(GearItem weapon)
+	{
+		return weapon.name.matches("(?i).*(knife|dart|thrownaxe)") && state.count(weapon.name) >= A_STACK;
+	}
+
+	/** Everything the player can put in a slot, the best first for the style of what goes with it */
+	List<GearItem> wearable(String slot, List<String> with)
+	{
+		String set = setOf(with);
+		List<String> styles = set != null && !set.equals(SKILLING) ? List.of(set.equals(ROBES) ? MAGIC : set) : List.of(MELEE, RANGED, MAGIC);
+		return usable.getOrDefault(slot, List.of()).stream()
+			.sorted(Comparator.comparingDouble((GearItem item) -> -styles.stream().mapToDouble(style -> worth(item, style)).max().orElse(0)))
+			.collect(Collectors.toList());
+	}
+
+	private double worth(GearItem item, String set)
+	{
+		if (!item.slot.equals("weapon"))
+		{
+			return score(item, set, Job.OTHER);
+		}
+		return set.equals(RANGED) ? item.ranged : set.equals(MAGIC) ? item.magic : item.speed == 0 ? 0 : score(item, set, Job.OTHER) / 100;
+	}
+
+	/** The usual pieces of a style that the player has */
+	List<GearItem> usual(String set)
+	{
+		return Stream.concat(sets().getOrDefault(set, List.of()).stream(), set.equals(SKILLING) ? wear(gear.defaults.get(SKILLING), Job.OTHER).stream() : Stream.empty())
+			.map(pick -> gear.find(name(pick.token))).filter(item -> item != null && state.count(item.name) > 0).collect(Collectors.toList());
 	}
 
 	private static boolean fits(GearItem item, String set)

@@ -139,8 +139,10 @@ class BankButton
 	}
 
 	/** Runs on the client thread. The open filter follows the plan. */
-	void setPlan(Loadout plan)
+	void setPlan(Loadout wanted)
 	{
+		// An empty bank helps nobody
+		Loadout plan = wanted == null || wanted.isEmpty() ? null : wanted;
 		boolean changed = this.plan == null || plan == null || !this.plan.title.equals(plan.title)
 			|| !this.plan.entries.equals(plan.entries);
 		this.plan = plan;

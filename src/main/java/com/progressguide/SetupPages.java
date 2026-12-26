@@ -102,8 +102,14 @@ class SetupPages
 			return questions(state);
 		}
 		Page page = new Page("Nothing Left Here", null, Mark.NONE, "quest")
-			.text("Everything on this goal is done or set aside.", Palette.YELLOW)
-			.text("Pick another goal", Palette.ORANGE).action(GuideWindow.OPEN + TITLE);
+			.text("Everything on this goal is done or set aside.", Palette.YELLOW);
+		Goal goal = library.goal(state.setup.goal);
+		Goal then = goal == null ? null : library.goal(goal.then);
+		if (then != null && (state.member || then.free))
+		{
+			page.text("Go On With " + then.name, Palette.ORANGE).icon(then.icon).action("setup:goal=" + then.id);
+		}
+		page.text("Pick Another Goal", Palette.ORANGE).icon(then == null ? null : Icons.BLANK).action(GuideWindow.OPEN + TITLE);
 		return state.setup.skipped.isEmpty() ? page : page.text("See what you set aside", Palette.ORANGE).action(GuideWindow.OPEN + SET_ASIDE);
 	}
 

@@ -284,7 +284,7 @@ public class GuideContentTest
 		PanelComponent box = new PanelComponent();
 		QuestBoxOverlay.fill(box, new QuestStepInfo("Wanted!", null, List.of("Talk to Sir Tiffy."), List.of(),
 			List.of(new QuestStepInfo.Need("Rope", QuestStepInfo.Held.YES), new QuestStepInfo.Need("Spade", QuestStepInfo.Held.NO)),
-			List.of("Go to Canifis.", "Go to Rimmington.")));
+			List.of("Go to Canifis.", "Go to Rimmington.")), 1);
 		// Quest, step, two headings, the spade and the first step coming up
 		assertEquals(6, box.getChildren().size());
 		assertTrue(box.render(new BufferedImage(300, 300, BufferedImage.TYPE_INT_ARGB).createGraphics()).height > 0);

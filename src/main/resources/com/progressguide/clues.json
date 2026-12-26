@@ -1,0 +1,474 @@
+{
+ "tiers": [
+  {
+   "tier": "Beginner",
+   "steps": "1 to 3 steps",
+   "cases": [
+    50,
+    100
+   ],
+   "milestone": "Explore emote",
+   "milestoneAt": 600,
+   "notes": [],
+   "methods": [
+    {
+     "title": "Hill Giants",
+     "rate": "1 in 50 kills",
+     "where": "Edgeville Dungeon, south of the Wilderness gate.",
+     "body": [
+      "They also drop giant keys, and Obor's chest always holds a beginner clue."
+     ],
+     "rules": [
+      "skill:Hitpoints:25"
+     ],
+     "bring": [
+      "Brass key",
+      "~Combat gear, preferably melee",
+      "~Some food"
+     ],
+     "wear": []
+    },
+    {
+     "title": "Goblins",
+     "rate": "1 in 64 kills",
+     "where": "East of the river at Lumbridge.",
+     "body": [
+      "Weak, and right beside a bank."
+     ],
+     "rules": [],
+     "bring": [
+      "~Combat gear, preferably melee"
+     ],
+     "wear": []
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Mole slippers",
+     "rate": "1 in 360",
+     "why": "Counts as warm clothing at Wintertodt"
+    },
+    {
+     "name": "Rune scimitar ornament kit (Zamorak)",
+     "rate": "1 in 360",
+     "why": "For looks"
+    }
+   ]
+  },
+  {
+   "tier": "Easy",
+   "steps": "2 to 4 steps",
+   "cases": [
+    100,
+    200
+   ],
+   "milestone": "Large spade",
+   "milestoneAt": 500,
+   "notes": [
+    "No step goes into the Wilderness, and none has a fight."
+   ],
+   "methods": [
+    {
+     "title": "Pickpocket H.A.M. Members",
+     "rate": "1 in 50 pickpockets",
+     "where": "H.A.M. Hideout, north-west of Lumbridge.",
+     "body": [
+      "Three failed tries in a row can get you thrown out. H.A.M. robes make that less likely."
+     ],
+     "rules": [
+      "skill:Thieving:15"
+     ],
+     "bring": [
+      "~Some food"
+     ],
+     "wear": [
+      "Ham hood",
+      "Ham shirt",
+      "Ham robe"
+     ]
+    },
+    {
+     "title": "Goblins",
+     "rate": "1 in 128 kills",
+     "where": "East of the river at Lumbridge.",
+     "body": [
+      "Weak, and right beside a bank."
+     ],
+     "rules": [],
+     "bring": [
+      "~Combat gear, preferably melee"
+     ],
+     "wear": []
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Holy blessing",
+     "rate": "1 in 1,020",
+     "why": "Prayer bonus in the ammo slot, like the five other blessings"
+    },
+    {
+     "name": "Saradomin page 1",
+     "rate": "1 in 408",
+     "why": "Four pages complete a god book, for any of the six gods"
+    },
+    {
+     "name": "Amulet of power (t)",
+     "rate": "1 in 1,404",
+     "why": "For looks"
+    }
+   ]
+  },
+  {
+   "tier": "Medium",
+   "steps": "3 to 5 steps",
+   "cases": [
+    100,
+    250
+   ],
+   "milestone": "Clueless scroll",
+   "milestoneAt": 400,
+   "notes": [
+    "No step goes into the Wilderness."
+   ],
+   "methods": [
+    {
+     "title": "Eclectic Implings",
+     "rate": "1 in 25 jars",
+     "where": "Puro-Puro. Walk into the crop circle in a wheat field, or use the one in Zanaris after Lost City.",
+     "body": [
+      "Catch them in the maze and open the jars."
+     ],
+     "rules": [
+      "skill:Hunter:50"
+     ],
+     "bring": [
+      "Impling jar*10=impling jars",
+      "Magic insect net/Insect net/Magic butterfly net/Butterfly net=Insect net",
+      "~A teleport out"
+     ],
+     "wear": []
+    },
+    {
+     "title": "Scurrius",
+     "rate": "1 in 25 kills, if you deal the most damage",
+     "where": "Varrock Sewers. Take the manhole east of the palace.",
+     "body": [
+      "Meant for combat level 60 to 90."
+     ],
+     "rules": [
+      "skill:Prayer:43",
+      "skill:Hitpoints:60"
+     ],
+     "bring": [
+      "~Combat gear, preferably melee",
+      "~Plenty of food",
+      "~Prayer potions",
+      "~A teleport out"
+     ],
+     "wear": [],
+     "danger": "He hits up to 22 with falling rocks"
+    },
+    {
+     "title": "Falador Guards",
+     "rate": "1 in 128 kills, or 1 in 106 after the medium Falador diary",
+     "where": "Falador, at the gates and the castle.",
+     "body": [
+      "Level 22 and close to a bank."
+     ],
+     "rules": [],
+     "bring": [
+      "~Combat gear, preferably melee",
+      "~Some food"
+     ],
+     "wear": []
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Ranger boots",
+     "rate": "1 in 1,133",
+     "why": "The best ranged boots for a long while"
+    },
+    {
+     "name": "Wizard boots",
+     "rate": "1 in 1,133",
+     "why": "Boots with a Magic bonus"
+    },
+    {
+     "name": "Holy sandals",
+     "rate": "1 in 1,133",
+     "why": "Boots with a prayer bonus"
+    },
+    {
+     "name": "Holy blessing",
+     "rate": "1 in 340",
+     "why": "Prayer bonus in the ammo slot, like the five other blessings"
+    },
+    {
+     "name": "Saradomin page 1",
+     "rate": "1 in 408",
+     "why": "Four pages complete a god book, for any of the six gods"
+    }
+   ]
+  },
+  {
+   "tier": "Hard",
+   "steps": "4 to 6 steps",
+   "cases": [
+    50,
+    150
+   ],
+   "milestone": "Uri transform emote",
+   "milestoneAt": 300,
+   "notes": [
+    "Some steps lead into the Wilderness, where other players can kill you. Read each step before you go. You can drop the clue instead.",
+    "Some dig spots call up a level 108 wizard that starts with a poisoned dagger."
+   ],
+   "wizard": true,
+   "methods": [
+    {
+     "title": "Ninja Implings",
+     "rate": "1 in 25 jars",
+     "where": "Puro-Puro. Walk into the crop circle in a wheat field, or use the one in Zanaris after Lost City.",
+     "body": [
+      "Catch them in the maze and open the jars."
+     ],
+     "rules": [
+      "skill:Hunter:74"
+     ],
+     "bring": [
+      "Impling jar*10=impling jars",
+      "Magic insect net/Insect net/Magic butterfly net/Butterfly net=Insect net",
+      "~A teleport out"
+     ],
+     "wear": []
+    },
+    {
+     "title": "Magpie Implings",
+     "rate": "1 in 50 jars",
+     "where": "Puro-Puro. Walk into the crop circle in a wheat field, or use the one in Zanaris after Lost City.",
+     "body": [
+      "Catch them in the maze and open the jars."
+     ],
+     "rules": [
+      "skill:Hunter:65"
+     ],
+     "bring": [
+      "Impling jar*10=impling jars",
+      "Magic insect net/Insect net/Magic butterfly net/Butterfly net=Insect net",
+      "~A teleport out"
+     ],
+     "wear": []
+    },
+    {
+     "title": "Hellhounds",
+     "rate": "1 in 64 kills",
+     "where": "Catacombs of Kourend.",
+     "body": [
+      "Level 122, and they only use melee. Give it a try on a Slayer task first."
+     ],
+     "rules": [
+      "skill:Ranged:60"
+     ],
+     "bring": [
+      "~Combat gear, preferably ranged",
+      "~Plenty of food",
+      "~Prayer potions",
+      "~A teleport out"
+     ],
+     "wear": [],
+     "danger": "They hit up to 11 when they reach you"
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Saradomin d'hide boots",
+     "rate": "1 in 1,625",
+     "why": "Blessed dragonhide has a prayer bonus. Every god has boots, a coif, a body and more."
+    },
+    {
+     "name": "Robin Hood hat",
+     "rate": "1 in 1,625",
+     "why": "A strong ranged hat"
+    },
+    {
+     "name": "Rune platebody",
+     "rate": "1 in 27",
+     "why": "Alch it if you have one"
+    },
+    {
+     "name": "Black d'hide body",
+     "rate": "1 in 27",
+     "why": "The best of the plain dragonhide"
+    },
+    {
+     "name": "Holy blessing",
+     "rate": "1 in 542",
+     "why": "Prayer bonus in the ammo slot, like the five other blessings"
+    }
+   ]
+  },
+  {
+   "tier": "Elite",
+   "steps": "5 to 7 steps",
+   "cases": [
+    50,
+    150
+   ],
+   "milestone": "Heavy casket",
+   "milestoneAt": 200,
+   "notes": [
+    "Some steps lead into the Wilderness, where other players can kill you. Read each step before you go. You can drop the clue instead.",
+    "Some dig spots call up a level 97 or 125 guard."
+   ],
+   "wizard": true,
+   "methods": [
+    {
+     "title": "Dragon Implings",
+     "rate": "1 in 50 jars",
+     "where": "Puro-Puro. Walk into the crop circle in a wheat field, or use the one in Zanaris after Lost City.",
+     "body": [
+      "Catch them in the maze and open the jars."
+     ],
+     "rules": [
+      "skill:Hunter:83"
+     ],
+     "bring": [
+      "Impling jar*10=impling jars",
+      "Magic insect net/Insect net/Magic butterfly net/Butterfly net=Insect net",
+      "~A teleport out"
+     ],
+     "wear": []
+    },
+    {
+     "title": "Barrows",
+     "rate": "1 in 29 chests, with all six brothers killed",
+     "where": "Barrows, east of Mort'ton.",
+     "body": [
+      "You are after the armour here anyway."
+     ],
+     "rules": [
+      "quest:Priest in Peril",
+      "skill:Magic:50",
+      "skill:Prayer:43"
+     ],
+     "bring": [],
+     "wear": [],
+     "danger": "The brothers drain your prayer",
+     "like": "Barrows Armour"
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Rangers' tunic",
+     "rate": "1 in 1,275",
+     "why": "Strong ranged armour"
+    },
+    {
+     "name": "Dragon dagger",
+     "rate": "1 in 32",
+     "why": "For its special attack"
+    },
+    {
+     "name": "Dragonstone ring",
+     "rate": "1 in 32",
+     "why": "Enchant it into a ring of wealth"
+    },
+    {
+     "name": "Holy blessing",
+     "rate": "1 in 646",
+     "why": "Prayer bonus in the ammo slot, like the five other blessings"
+    }
+   ]
+  },
+  {
+   "tier": "Master",
+   "steps": "6 to 8 steps",
+   "cases": [
+    25,
+    75
+   ],
+   "milestone": "Scroll sack",
+   "milestoneAt": 100,
+   "notes": [
+    "Some steps lead into the Wilderness, where other players can kill you. Read each step before you go. You can drop the clue instead.",
+    "The hardest steps call up three ancient wizards at once, or a level 140 mage."
+   ],
+   "wizard": true,
+   "methods": [
+    {
+     "title": "Trade Four Clues to Watson",
+     "rate": "1 for an easy, a medium, a hard and an elite clue",
+     "where": "Watson's house in Hosidius, west of Forthos Ruin.",
+     "body": [
+      "You can hand them in one by one. Caskets hold one too: 1 in 50 easy, 1 in 30 medium, 1 in 15 hard and 1 in 5 elite."
+     ],
+     "rules": [],
+     "bring": [
+      "Clue scroll (easy)/Scroll box (easy)=Easy clue",
+      "Clue scroll (medium)/Scroll box (medium)=Medium clue",
+      "Clue scroll (hard)/Scroll box (hard)=Hard clue",
+      "Clue scroll (elite)/Scroll box (elite)=Elite clue"
+     ],
+     "wear": []
+    }
+   ],
+   "rewards": [
+    {
+     "name": "Dragon scimitar",
+     "rate": "1 in 30",
+     "why": "Alch it if you have one"
+    },
+    {
+     "name": "Holy blessing",
+     "rate": "1 in 606",
+     "why": "Prayer bonus in the ammo slot, like the five other blessings"
+    },
+    {
+     "name": "Dragon defender ornament kit",
+     "rate": "1 in 851",
+     "why": "For looks"
+    }
+   ]
+  }
+ ],
+ "items": {
+  "amulet of power (t)": 23354,
+  "black d'hide body": 2503,
+  "brass key": 983,
+  "clue scroll (easy)": 2711,
+  "clue scroll (elite)": 12157,
+  "clue scroll (hard)": 3560,
+  "clue scroll (medium)": 2809,
+  "clueless scroll": 20249,
+  "dragon dagger": 1215,
+  "dragon defender ornament kit": 20143,
+  "dragon scimitar": 4587,
+  "dragonstone ring": 1645,
+  "ham hood": 4302,
+  "ham robe": 4300,
+  "ham shirt": 4298,
+  "heavy casket": 19941,
+  "holy blessing": 20220,
+  "holy sandals": 12598,
+  "impling jar": 11260,
+  "insect net": 10010,
+  "large spade": 20164,
+  "magic insect net": 11259,
+  "mole slippers": 23285,
+  "ranger boots": 2577,
+  "rangers' tunic": 12596,
+  "robin hood hat": 2581,
+  "rune platebody": 1127,
+  "rune scimitar ornament kit (zamorak)": 23327,
+  "saradomin d'hide boots": 19933,
+  "saradomin page 1": 3827,
+  "scroll box (easy)": 24362,
+  "scroll box (elite)": 24365,
+  "scroll box (hard)": 24364,
+  "scroll box (medium)": 24363,
+  "scroll sack": 22675,
+  "wizard boots": 2579
+ }
+}

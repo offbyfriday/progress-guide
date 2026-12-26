@@ -17,7 +17,7 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.PanelComponent;
 
 /**
- * A small box with the step of the quest being followed, shown while the guide is closed.
+ * A small box with the step of the quest or diary being followed, shown while the guide is closed.
  */
 class QuestBoxOverlay extends OverlayPanel
 {
@@ -28,6 +28,8 @@ class QuestBoxOverlay extends OverlayPanel
 	private final GuideWindow window;
 	private final ProgressGuideConfig config;
 	private QuestStepInfo step;
+	/** How many lines to show of what comes after it */
+	private int ahead = 1;
 
 	@Inject
 	private QuestBoxOverlay(Client client, GuideWindow window, ProgressGuideConfig config)
@@ -39,9 +41,10 @@ class QuestBoxOverlay extends OverlayPanel
 	}
 
 	/** Null hides the box. Runs on the client thread, like drawing does. */
-	void setStep(QuestStepInfo step)
+	void setStep(QuestStepInfo step, int ahead)
 	{
 		this.step = step;
+		this.ahead = ahead;
 	}
 
 	@Override
@@ -51,11 +54,11 @@ class QuestBoxOverlay extends OverlayPanel
 		{
 			return null;
 		}
-		fill(panelComponent, step);
+		fill(panelComponent, step, ahead);
 		return super.render(graphics);
 	}
 
-	static void fill(PanelComponent panel, QuestStepInfo step)
+	static void fill(PanelComponent panel, QuestStepInfo step, int ahead)
 	{
 		panel.setPreferredSize(new Dimension(WIDTH, 0));
 		panel.setBackgroundColor(BACKGROUND);
@@ -72,7 +75,7 @@ class QuestBoxOverlay extends OverlayPanel
 		if (!step.getNext().isEmpty())
 		{
 			line(panel, "Coming Up", Palette.ORANGE);
-			line(panel, step.getNext().get(0), Palette.MUTED);
+			step.getNext().stream().limit(ahead).forEach(text -> line(panel, text, Palette.MUTED));
 		}
 	}
 

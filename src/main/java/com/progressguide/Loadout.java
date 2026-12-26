@@ -57,6 +57,8 @@ class Loadout
 		List<List<Want>> options;
 		/** Where this came from in a gear list, or null for anything else */
 		Pick pick;
+		/** What the bank shows for a note, like runes for "Runes for your spell" */
+		List<String> shown;
 
 		Entry(String text, List<List<Want>> options)
 		{
@@ -65,6 +67,12 @@ class Loadout
 
 		private Entry(String text, List<List<Want>> options, Pick pick)
 		{
+			this(text, options, pick, Collections.emptyList());
+		}
+
+		private Entry(String text, List<List<Want>> options, Pick pick, List<String> shown)
+		{
+			this.shown = shown;
 			this.text = text;
 			this.options = options;
 			this.pick = pick;
@@ -75,6 +83,12 @@ class Loadout
 			return options.stream().anyMatch(option -> option.stream().allMatch(want -> want.in(items)));
 		}
 
+		/** Whether this is there to wear, and not to carry along */
+		boolean isWorn()
+		{
+			return pick != null;
+		}
+
 		String group()
 		{
 			return pick == null ? null : pick.getGroup();
@@ -83,6 +97,20 @@ class Loadout
 		List<String> names()
 		{
 			return options.stream().flatMap(List::stream).flatMap(want -> want.names.stream()).collect(Collectors.toList());
+		}
+
+		/** Something to wear, which goes under the name of its set in a small box */
+		static Entry worn(String text, List<String> names, int amount, String group)
+		{
+			return new Entry(text, List.of(List.of(new Want(names, amount))), new Pick(text, null, Collections.emptyList(), group));
+		}
+
+		/** A remark, as something to pack when the player has what it asks for */
+		static Entry note(String text, PlayerState state)
+		{
+			Remark.Supply supply = Remark.supply(text, state);
+			return supply != null ? item(supply.getText(), supply.getNames(), 1)
+				: new Entry(text, Collections.emptyList(), null, Remark.shown(text, state));
 		}
 
 		static Entry item(String text, List<String> names, int amount)
@@ -96,6 +124,12 @@ class Loadout
 	/** What dying there means, and whether it is safe. Null when nothing is known. */
 	String danger;
 	boolean safe;
+	/** Something to look at before going, or null */
+	String warning;
+	/** Whether what it asks to bring is needed to do it at all, as for a quest */
+	boolean strict;
+	/** The player's own loadout in here, or null */
+	OwnLoadout own;
 	final List<Entry> entries = new ArrayList<>();
 	/** The trips this is made of when it takes more than one, and the one being packed for */
 	List<String> parts = Collections.emptyList();
@@ -122,6 +156,7 @@ class Loadout
 		Loadout loadout = new Loadout(topic.title, topic.icon);
 		loadout.danger = danger(topic, state);
 		loadout.safe = topic.safe;
+		loadout.strict = !topic.quests.isEmpty();
 
 		List<String> parts = topic.bring.stream().filter(token -> token.startsWith("#")).map(token -> token.substring(1))
 			.filter(part -> topic.quests.stream().noneMatch(quest -> state.finished(quest) && part.contains(quest)))
@@ -167,6 +202,7 @@ class Loadout
 	static Loadout of(DiaryTask task, String icon, PlayerState state)
 	{
 		Loadout loadout = new Loadout(task.text, icon);
+		loadout.strict = true;
 		if (task.note != null && task.note.startsWith("!"))
 		{
 			loadout.danger = task.note.substring(1);
@@ -198,7 +234,7 @@ class Loadout
 						// A general pack already has gear and food in it
 						if (!task.kit || !GENERAL.contains(part[1]))
 						{
-							loadout.entries.add(new Entry(part[1], Collections.emptyList()));
+							loadout.addMissing(List.of(new Entry(part[1], Collections.emptyList())), state);
 						}
 						break;
 				}
@@ -219,7 +255,7 @@ class Loadout
 		{
 			if (token.startsWith("~"))
 			{
-				loadout.entries.add(new Entry(token.substring(1).trim(), Collections.emptyList()));
+				loadout.entries.add(Entry.note(token.substring(1).trim(), state));
 				continue;
 			}
 			List<String> names = new ArrayList<>(List.of(token.split("/")));
@@ -259,21 +295,21 @@ class Loadout
 			{
 				if (best.containsKey(slot))
 				{
-					loadout.add(best.get(slot), state);
+					loadout.wear(best.get(slot), state);
 				}
 				else if (slot.equals("Ammo") && weapon != null && set.name.startsWith("Ranged"))
 				{
-					loadout.entries.add(new Entry("Ammunition for the " + weapon, Collections.emptyList()));
+					loadout.entries.add(ammunition(weapon, state));
 				}
 				else if (!slot.equals("Shield") || weapon == null || !data.isTwoHanded(weapon))
 				{
-					loadout.add(token, state);
+					loadout.wear(token, state);
 				}
 			});
 			return loadout;
 		}
 		String style = set.name.split("[ ,]")[0].toLowerCase(Locale.ROOT);
-		boolean rest = false;
+		List<String> rest = new ArrayList<>();
 		for (GearSlot slot : set.slots)
 		{
 			if (slot.slot.equals("Shield") && weapon != null && data.isTwoHanded(weapon))
@@ -282,20 +318,23 @@ class Loadout
 			}
 			if (best.containsKey(slot.slot))
 			{
-				loadout.add(best.get(slot.slot), state);
+				loadout.wear(best.get(slot.slot), state);
 			}
 			else if (slot.slot.equals("Ammo") && weapon != null && style.equals("ranged"))
 			{
-				loadout.entries.add(new Entry("Ammunition for the " + weapon, Collections.emptyList()));
+				loadout.entries.add(ammunition(weapon, state));
 			}
 			else
 			{
-				rest = true;
+				rest.add(slot.slot.toLowerCase(Locale.ROOT));
 			}
 		}
-		if (rest)
+		List<Pick> own = rest.isEmpty() || state.gear == null || !List.of(Remark.MELEE, Remark.RANGED, Remark.MAGIC).contains(style) ? List.of()
+			: state.gear.combat(style, Job.OTHER).stream().filter(pick -> rest.contains(slot(pick, data))).collect(Collectors.toList());
+		loadout.wear(own, state);
+		if (!rest.isEmpty() && own.isEmpty())
 		{
-			loadout.entries.add(new Entry(best.isEmpty() ? "Your best " + style + " gear" : "Your best " + style + " gear in the other slots", Collections.emptyList()));
+			loadout.entries.add(gearNote(best.isEmpty() ? "Your best " + style + " gear" : "Your best " + style + " gear in the other slots"));
 		}
 		return loadout;
 	}
@@ -316,23 +355,82 @@ class Loadout
 	static List<Pick> gear(Topic topic, boolean slayer, PlayerState state)
 	{
 		String what = topic.title + " " + topic.subtitle;
-		return pick(topic.wear, state, new Job(topic.bring.stream().anyMatch(token -> token.startsWith("Prayer potion")),
+		return pick(topic.wear, topic.bring, state, new Job(topic.bring.stream().anyMatch(token -> token.startsWith("Prayer potion")),
 			slayer, what.toLowerCase(Locale.ROOT).contains("dragons"), what));
 	}
 
 	static List<Pick> gear(DiaryTask task, PlayerState state)
 	{
-		return pick(task.wear, state, Job.OTHER);
+		return pick(task.wear, task.bring, state, Job.OTHER);
 	}
 
-	private static List<Pick> pick(List<String> wear, PlayerState state, Job job)
+	/** Remarks like "Combat gear" give way to the player's own, in either list */
+	private static List<Pick> pick(List<String> wear, List<String> bring, PlayerState state, Job job)
 	{
-		return state.gear == null ? wear.stream().map(token -> new Pick(token, null, List.of(), null)).collect(Collectors.toList()) : state.gear.wear(wear, job);
+		if (state.gear == null)
+		{
+			return wear.stream().map(token -> new Pick(token, null, List.of(), null)).collect(Collectors.toList());
+		}
+		boolean armour = wear.stream().anyMatch(token -> token.charAt(0) != '~' && token.charAt(0) != '#');
+		List<Pick> picks = new ArrayList<>();
+		for (Pick pick : state.gear.wear(wear, job))
+		{
+			String remark = pick.getToken().startsWith("~") ? pick.getToken().substring(1) : "";
+			String style = Remark.style(remark);
+			List<Pick> own = style == null || armour && !Remark.isWeapon(remark) ? List.of() : armour ? state.gear.weapon(style) : state.gear.combat(style, job);
+			picks.addAll(own.isEmpty() ? List.of(pick) : own);
+		}
+		if (wear.isEmpty())
+		{
+			bring.stream().filter(token -> token.startsWith("~")).map(token -> Remark.style(token.substring(1))).filter(style -> style != null).findFirst()
+				.ifPresent(style -> picks.addAll(state.gear.combat(style, job)));
+		}
+		return picks;
 	}
 
 	static List<String> tools(List<String> bring, PlayerState state)
 	{
-		return state.gear == null ? bring : state.gear.tools(bring);
+		return state.gear == null ? bring : state.gear.tools(bring).stream().map(token -> written(token, state)).filter(token -> token != null).collect(Collectors.toList());
+	}
+
+	/** A remark in the guide's own notation for things, now that it is clear which ones. Null for gear, which gets listed as such. */
+	private static String written(String token, PlayerState state)
+	{
+		String remark = token.substring(1);
+		if (token.charAt(0) != '~')
+		{
+			return token;
+		}
+		if (Remark.saysOnlyGear(remark) && !state.gear.combat(Remark.style(remark), Job.OTHER).isEmpty())
+		{
+			return Remark.asksForFood(remark) ? written("~Food", state) : null;
+		}
+		Remark.Supply supply = Remark.supply(remark, state);
+		return supply == null ? token : String.join("/", supply.getNames()) + "=" + supply.getText();
+	}
+
+	/** The slot a piece goes in. What isn't gear by its own name is ammunition. */
+	private static String slot(Pick pick, GuideData data)
+	{
+		GuideData.GearItem item = data.gear.find(PackItem.itemName(pick.getToken()));
+		return item == null ? "ammo" : item.slot;
+	}
+
+	private static Entry ammunition(String weapon, PlayerState state)
+	{
+		List<String> names = state.bankKnown ? Remark.ammunition(weapon, state) : null;
+		return names == null || names.isEmpty() ? gearNote("Ammunition for the " + weapon) : Entry.worn("Ammunition for the " + weapon, names, 1, null);
+	}
+
+	/** Something about gear that isn't one piece */
+	private static Entry gearNote(String text)
+	{
+		return new Entry(text, Collections.emptyList(), new Pick(text, null, Collections.emptyList(), null));
+	}
+
+	private void wear(String token, PlayerState state)
+	{
+		wear(List.of(new Pick(token, null, Collections.emptyList(), null)), state);
 	}
 
 	private void wear(List<Pick> picks, PlayerState state)
@@ -358,7 +456,7 @@ class Loadout
 			case '?':
 				break;
 			case '~':
-				entries.add(new Entry(rest, Collections.emptyList()));
+				entries.add(Entry.note(rest, state));
 				break;
 			case '+':
 			case '-':
@@ -370,10 +468,27 @@ class Loadout
 	}
 
 	/** Adds what another source lists, leaving out what is in here already. */
-	void addMissing(List<Entry> others)
+	void addMissing(List<Entry> others, PlayerState state)
 	{
-		for (Entry other : others)
+		for (Entry listed : others)
 		{
+			String style = listed.options.isEmpty() && !listed.isWorn() ? Remark.style(listed.text) : null;
+			if (style != null && state.gear != null)
+			{
+				if (entries.stream().noneMatch(Entry::isWorn))
+				{
+					wear(state.gear.combat(style, Job.OTHER), state);
+				}
+				if (Remark.saysOnlyGear(listed.text) && entries.stream().anyMatch(Entry::isWorn))
+				{
+					if (Remark.asksForFood(listed.text))
+					{
+						addMissing(List.of(Entry.note("Food", state)), state);
+					}
+					continue;
+				}
+			}
+			Entry other = listed.options.isEmpty() && !listed.isWorn() ? Entry.note(listed.text, state) : listed;
 			if (other.names().stream().noneMatch(name -> contains(name) || onOtherTrip(name)))
 			{
 				entries.add(other);
@@ -420,7 +535,11 @@ class Loadout
 		if (basesFrom != entries.size())
 		{
 			bases.clear();
-			entries.forEach(entry -> entry.names().forEach(other -> bases.add(base(other))));
+			for (Entry entry : entries)
+			{
+				entry.names().forEach(other -> bases.add(base(other)));
+				entry.shown.forEach(other -> bases.add(base(other)));
+			}
 			basesFrom = entries.size();
 		}
 		return bases.contains(base(name));
@@ -429,6 +548,12 @@ class Loadout
 	private static String base(String name)
 	{
 		return DOSES.matcher(name.toLowerCase(Locale.ROOT)).replaceFirst("");
+	}
+
+	/** Whether the bank has anything to show for this. A page can be all remarks, like "Nothing else". */
+	boolean isEmpty()
+	{
+		return entries.stream().allMatch(entry -> entry.options.isEmpty() && entry.shown.isEmpty());
 	}
 
 	static boolean has(DiaryTask task)

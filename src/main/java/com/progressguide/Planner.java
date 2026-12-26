@@ -9,13 +9,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Knows what the player is about to do: what they switched on in the guide, or a quest or Slayer task they just got.
  * What they switched on by hand stays until they switch it off or finish it.
  */
-@RequiredArgsConstructor
 class Planner
 {
 	static final String OFF = "off";
@@ -24,12 +22,18 @@ class Planner
 	/** A quest that isn't followed, by its name in the game */
 	static final String LATER = "later:";
 	static final String BOSS = "boss:";
-	private static final String TOPIC = "topic:";
-	private static final String TASK = "task:";
+	/** One of the player's own loadouts, by its number */
+	static final String OWN = "own:";
+	static final String TOPIC = "topic:";
+	static final String TASK = "task:";
+	/** A whole diary, by its name, like Varrock Easy */
+	static final String DIARY = "diary:";
 
 	private final GuideData data;
+	private final DiaryTracker diaries;
 	private String pick = OFF;
 	private boolean byHand;
+	private boolean finished;
 	/** Switched off last, to offer it again */
 	private String last = OFF;
 	private String part;
@@ -37,6 +41,12 @@ class Planner
 	private String quest = "";
 	private String task = "";
 	private int left = -1;
+
+	Planner(GuideData data)
+	{
+		this.data = data;
+		diaries = new DiaryTracker(data);
+	}
 
 	static String key(String tab, Topic topic)
 	{
@@ -77,6 +87,15 @@ class Planner
 		turnTo(key, true);
 	}
 
+	/** The page this was switched on from shows another way to train now, so that one is on instead */
+	void swap(String before, String now)
+	{
+		if (pick.equals(before))
+		{
+			turnTo(now, true);
+		}
+	}
+
 	/** The quest was let go of by hand, so nothing is left to get ready for and picking it again counts as new */
 	void stopQuest()
 	{
@@ -104,6 +123,11 @@ class Planner
 	{
 		String nowQuest = state.questStep == null ? null : state.questStep.getQuest();
 		String nowTask = state.slayerLeft > 0 ? state.slayerTask : null;
+		if (pick.startsWith(TASK) && guide(pick, state) == null && diaries.diary(pick) != null)
+		{
+			// One task is done, so the rest of the diary comes next
+			turnTo(DIARY + diaries.diary(pick), true);
+		}
 		boolean free = pick.equals(OFF) || !byHand || current(state) == null;
 		if (nowTask != null)
 		{
@@ -125,10 +149,23 @@ class Planner
 		}
 	}
 
+	String pick()
+	{
+		return pick;
+	}
+
+	/** Whether something is switched on that has nothing left to do */
+	boolean isFinished()
+	{
+		return finished;
+	}
+
 	/** Null when nothing is switched on, or when it is finished */
 	Loadout current(PlayerState state)
 	{
-		return find(pick, state);
+		Loadout now = find(pick, state);
+		finished = now == null && !pick.equals(OFF);
+		return now;
 	}
 
 	/** What makes sense to switch on: the quest, the Slayer task, the next step of the route and the last thing switched off */
@@ -153,7 +190,19 @@ class Planner
 		}
 	}
 
+	/** What a key stands for, with the player's own loadout in it when they gave it one */
 	private Loadout find(String key, PlayerState state)
+	{
+		if (key.startsWith(OWN))
+		{
+			OwnLoadout own = state.own.find(key.substring(OWN.length()));
+			return own == null ? null : own.pack(state).pickedBy(key);
+		}
+		return state.own.apply(guide(key, state), data, state);
+	}
+
+	/** What the guide itself says to take */
+	Loadout guide(String key, PlayerState state)
 	{
 		if (key.equals(QUEST))
 		{
@@ -184,7 +233,7 @@ class Planner
 			{
 				return null;
 			}
-			return guide.page != null ? find(TOPIC + guide.page, state)
+			return guide.page != null ? guide(TOPIC + guide.page, state)
 				: Loadout.of(guide, name, data.bossIcon(name), part, data, state).pickedBy(key);
 		}
 		if (key.startsWith(LATER))
@@ -193,6 +242,17 @@ class Planner
 			return state.finished(quest) ? null
 				: state.questStep != null && quest.equals(state.questStep.getQuest()) ? quest(state)
 				: quest(quest, state).pickedBy(key);
+		}
+		if (key.startsWith(DIARY))
+		{
+			Topic diary = diaries.topic(key.substring(DIARY.length()), state);
+			if (diary == null)
+			{
+				return null;
+			}
+			Loadout loadout = Loadout.of(diary, false, null, part, state).pickedBy(key);
+			loadout.strict = true;
+			return loadout;
 		}
 		if (key.startsWith(TASK))
 		{
@@ -203,6 +263,11 @@ class Planner
 	}
 
 	private List<Topic> topics(String tab, PlayerState state)
+	{
+		return topics(data, tab, state);
+	}
+
+	static List<Topic> topics(GuideData data, String tab, PlayerState state)
 	{
 		return tab.equals("Skilling") ? state.route.packed : tab.equals(QuestPages.TAB) ? state.route.quests : GuideContent.topics(data, tab, state);
 	}
@@ -259,13 +324,14 @@ class Planner
 		{
 			Loadout loadout = Loadout.of(route, false, name, part, state);
 			loadout.danger = loadout.danger == null ? state.deathCost() : loadout.danger;
-			loadout.addMissing(items);
+			loadout.addMissing(items, state);
 			return loadout;
 		}
 		Loadout loadout = new Loadout(name, "quest");
+		loadout.strict = true;
 		loadout.danger = state.deathCost();
-		loadout.addMissing(items);
-		loadout.addMissing(Loadout.of(guide != null && !guide.getFights().isEmpty() ? data.questFights : data.questErrands, false, null, null, state).entries);
+		loadout.addMissing(items, state);
+		loadout.addMissing(Loadout.of(guide != null && !guide.getFights().isEmpty() ? data.questFights : data.questErrands, false, null, null, state).entries, state);
 		return loadout;
 	}
 

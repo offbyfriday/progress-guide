@@ -104,6 +104,8 @@ class Requirement
 			case "nq":
 				long done = Arrays.stream(part[2].split("/")).filter(state::finished).count();
 				return completed(part[3], done >= Integer.parseInt(part[1]), Status.UNMET);
+			case "ca":
+				return has(String.format("%,d combat achievement points", Integer.parseInt(part[1])), state.combatPoints >= Integer.parseInt(part[1]));
 			case "ask":
 				return new Requirement(last, Status.UNSURE);
 			case "yes":

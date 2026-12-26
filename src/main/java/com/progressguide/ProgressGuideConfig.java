@@ -24,8 +24,8 @@ public interface ProgressGuideConfig extends Config
 
 	@ConfigItem(
 		keyName = "questBox",
-		name = "Quest box while closed",
-		description = "Shows the current step of the quest you follow while the guide is closed"
+		name = "Quest and diary box while closed",
+		description = "Shows the current step of the quest or diary you follow while the guide is closed"
 	)
 	default boolean questBox()
 	{

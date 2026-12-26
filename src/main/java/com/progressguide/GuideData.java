@@ -1,6 +1,7 @@
 package com.progressguide;
 
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -8,6 +9,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,9 +27,13 @@ class GuideData
 	private static final Set<String> TWO_HANDED = Set.of("dual macuahuitl", "noxious halberd", "soulreaper axe", "tumeken's shadow",
 		"scorching bow", "venator bow", "purging staff", "twinflame staff", "burning claws");
 
+	/** Where every item comes from */
+	transient Sources sources = new Sources();
 	List<Tab> tabs = Collections.emptyList();
 	/** Item ids to draw, by the names used in the guide, in lower case */
 	Map<String, Integer> items = Collections.emptyMap();
+	/** Everything to wear that the gear table leaves out, by slot, with its number in the game */
+	transient Map<String, Map<String, Integer>> wearables = Collections.emptyMap();
 	/** Item ids that stand for Slayer monsters, by name in lower case without the last s */
 	Map<String, Integer> monsters = Collections.emptyMap();
 	List<Tier> tiers = Collections.emptyList();
@@ -52,6 +58,66 @@ class GuideData
 	/** What the player usually wears for each combat style, by slot */
 	Map<String, Map<String, String>> usualGear = Collections.emptyMap();
 
+	List<ClueTier> clues = Collections.emptyList();
+
+	/** One kind of clue scroll */
+	static class ClueTier
+	{
+		String tier;
+		String steps;
+		/** Clues to complete for each scroll case, which lets the player keep one more */
+		List<Integer> cases = Collections.emptyList();
+		String milestone;
+		int milestoneAt;
+		List<String> notes = Collections.emptyList();
+		/** Whether digging can start a fight */
+		boolean wizard;
+		/** Best first */
+		List<ClueMethod> methods = Collections.emptyList();
+		List<ClueReward> rewards = Collections.emptyList();
+	}
+
+	/** A way to get a kind of clue */
+	static class ClueMethod extends Topic
+	{
+		/** The topic of the Drops tab with the gear for it, or null */
+		String like;
+	}
+
+	static class ClueReward
+	{
+		String name;
+		String rate;
+		String why;
+	}
+
+	/** What clues.json holds */
+	private static class Clues
+	{
+		List<ClueTier> tiers = Collections.emptyList();
+		Map<String, Integer> items = Collections.emptyMap();
+	}
+
+	/** The other ways to train what a topic trains */
+	static class Choices
+	{
+		/** The skills or the page this is about, as Setup keeps it */
+		String key;
+		/** The one shown now, and the one the guide would show */
+		String now;
+		String usual;
+		/** What to say about each way, by its title, the most fitting first */
+		final Map<String, String> ways = new LinkedHashMap<>();
+	}
+
+	/** What diarysteps.json holds: steps by the check of their task, and the order and the ending of each diary */
+	private static class DiarySteps
+	{
+		Map<String, List<String>> steps = Collections.emptyMap();
+		Map<String, List<String>> order = Collections.emptyMap();
+		Map<String, String> finish = Collections.emptyMap();
+	}
+
 	/** Something the bank can do without */
 	static class Junk
 	{
@@ -68,6 +134,30 @@ class GuideData
 	String icon(Loadout.Entry entry)
 	{
 		return entry.names().stream().map(this::itemIcon).filter(icon -> !icon.equals(Icons.BLANK)).findFirst().orElse(Icons.BLANK);
+	}
+
+	/** How to get an item of the guide's lists. Null for something that isn't one. */
+	HowToGet howToGet(List<String> names, int amount, PlayerState state)
+	{
+		return HowToGet.of(sources, names, amount, state);
+	}
+
+	/** How to get an entry of a pack list. The quest it is for may have its own way. */
+	HowToGet howToGet(Loadout.Entry entry, String quest, PlayerState state)
+	{
+		return HowToGet.of(sources, entry.getOptions(), quest, state);
+	}
+
+	/** How to get the item a rule asks for, or null for another kind of rule and for one the player has */
+	HowToGet howToGet(String rule, PlayerState state)
+	{
+		String[] part = rule.split(":");
+		if (!List.of("coins", "item", "owned").contains(part[0]) || Requirement.check(rule, state).isMet())
+		{
+			return null;
+		}
+		return part[0].equals("coins") ? howToGet(List.of("Coins"), Integer.parseInt(part[1]), state)
+			: howToGet(List.of(part[1].split("/")), Integer.parseInt(part[2]), state);
 	}
 
 	/** Leaves no hand for a shield */
@@ -147,6 +237,11 @@ class GuideData
 		String subtitle;
 		List<String> body = Collections.emptyList();
 		String where;
+		/** The way to each place it takes you, like "Falador: cast Falador Teleport." */
+		transient List<String> travel = Collections.emptyList();
+		/** The pack lists without what the ways take. Null when there are no ways. */
+		transient List<String> plainBring;
+		transient List<String> plainWear;
 		String rate;
 		String danger;
 		boolean safe;
@@ -163,6 +258,10 @@ class GuideData
 		boolean done;
 		/** Loot Tracker names whose kills belong here */
 		List<String> loot = Collections.emptyList();
+		/** What to do in place of this training, or null */
+		transient Choices choices;
+		/** The way to train this shows, when it goes by another title */
+		transient String way;
 	}
 
 	static class Task
@@ -187,6 +286,8 @@ class GuideData
 		String icon;
 		String reward;
 		String warning;
+		/** Who gives the reward once every task is done */
+		transient String finish;
 		List<DiaryTask> tasks = Collections.emptyList();
 	}
 
@@ -197,6 +298,10 @@ class GuideData
 		String note;
 		/** Where the game keeps it: varp:id:bit or varbit:id:lowest value that means done */
 		String check;
+		/** How to do it, one line for each step */
+		transient List<String> steps = Collections.emptyList();
+		/** Its place in a handy order for the whole diary */
+		transient int order;
 		List<String> rules = Collections.emptyList();
 		List<String> bring = Collections.emptyList();
 		List<String> wear = Collections.emptyList();
@@ -367,6 +472,22 @@ class GuideData
 		List<String> rules = Collections.emptyList();
 	}
 
+	/** The slot something is worn in, or null */
+	String slot(String name)
+	{
+		GearItem piece = gear.find(name);
+		return piece != null && OwnLoadout.SLOTS.containsKey(piece.slot) ? piece.slot
+			: wearables.entrySet().stream().filter(slot -> slot.getValue().containsKey(name)).map(Map.Entry::getKey).findFirst().orElse(null);
+	}
+
+	/** The number of an item in the game, or 0 when the guide doesn't know it */
+	int itemId(String name)
+	{
+		String icon = itemIcon(name);
+		return !icon.isEmpty() ? Integer.parseInt(icon.substring(icon.indexOf(':') + 1))
+			: wearables.values().stream().map(items -> items.get(name)).filter(id -> id != null).findFirst().orElse(0);
+	}
+
 	String itemIcon(String name)
 	{
 		String key = name.toLowerCase(Locale.ROOT);
@@ -455,7 +576,57 @@ class GuideData
 			}
 			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
 			{
-				return gson.fromJson(reader, GuideData.class);
+				GuideData data = gson.fromJson(reader, GuideData.class);
+				data.sources = Sources.load(gson);
+				data.wearables = readWearables(gson);
+				Clues clues = read(gson, "clues.json", new TypeToken<Clues>()
+				{
+				});
+				data.clues = clues.tiers;
+				data.addDiarySteps(read(gson, "diarysteps.json", new TypeToken<DiarySteps>()
+				{
+				}));
+				clues.items.forEach(data.items::putIfAbsent);
+				return data;
+			}
+		}
+	}
+
+	private static Map<String, Map<String, Integer>> readWearables(Gson gson) throws IOException
+	{
+		return read(gson, "wearables.json", new TypeToken<Map<String, Map<String, Integer>>>()
+		{
+		});
+	}
+
+	private void addDiarySteps(DiarySteps from)
+	{
+		for (Region region : diaries)
+		{
+			for (Level level : region.levels)
+			{
+				String name = region.name + " " + level.tier;
+				level.finish = from.finish.get(name);
+				for (DiaryTask task : level.tasks)
+				{
+					task.steps = from.steps.getOrDefault(task.check, Collections.emptyList());
+					task.order = from.order.getOrDefault(name, Collections.emptyList()).indexOf(task.check);
+				}
+			}
+		}
+	}
+
+	private static <T> T read(Gson gson, String file, TypeToken<T> type) throws IOException
+	{
+		try (InputStream in = GuideData.class.getResourceAsStream(file))
+		{
+			if (in == null)
+			{
+				throw new IOException(file + " is missing");
+			}
+			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
+			{
+				return gson.fromJson(reader, type.getType());
 			}
 		}
 	}

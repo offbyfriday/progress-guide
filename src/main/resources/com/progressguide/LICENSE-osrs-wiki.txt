@@ -1,0 +1,13 @@
+How to get each item
+
+sources.json is adapted from the Old School RuneScape Wiki (https://oldschool.runescape.wiki), written by its
+contributors, and is published under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported license
+(CC BY-NC-SA 3.0): https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+It was made from the data tables that the Field Guide plugin (https://github.com/aknaus1/field-guide) collected from
+the wiki on November 26, 2026. Shops, drops, recipes and gathering spots were picked out, turned into sentences, and
+given an estimate of how long each takes. Some lines were written by hand and checked on the wiki on December 25, 2026.
+The lines about single quests come from Quest Helper, see LICENSE-quest-helper.
+
+sources.json is available under the same CC BY-NC-SA 3.0 license. The rest of this plugin is under the license in
+LICENSE. The wiki and its contributors don't endorse this plugin.

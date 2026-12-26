@@ -22,6 +22,8 @@ class StepLibrary
 	List<Method> methods = Collections.emptyList();
 	List<Goal> goals = Collections.emptyList();
 	Deaths deaths = new Deaths();
+	List<Session> sessions = Collections.emptyList();
+	Travel travel = new Travel();
 	private transient Map<String, Step> byId;
 
 	static class Step
@@ -85,6 +87,37 @@ class StepLibrary
 		boolean main;
 		/** The quest this is about, gone once it is done */
 		String once;
+		/** Offered to choose, but never picked by the guide */
+		boolean extra;
+	}
+
+	/** Something to save up in the bank and use in one go */
+	static class Session
+	{
+		String name;
+		String skill;
+		/** What the player does with it, as in an hour of cooking */
+		String doing;
+		/** How many of the items an hour takes */
+		int hour;
+		/** Items more than this many levels below the player are left out, unless they are at the cap or higher */
+		int span;
+		int cap;
+		/** Ways to train that use it up */
+		List<String> ways = Collections.emptyList();
+		/** Ways to train that bring it in */
+		List<String> fill = Collections.emptyList();
+		/** What to do while there isn't enough */
+		String save;
+		List<Stock> items = Collections.emptyList();
+	}
+
+	static class Stock
+	{
+		String name;
+		int level;
+		/** Good at any level */
+		boolean always;
 	}
 
 	static class Goal
@@ -95,6 +128,8 @@ class StepLibrary
 		String icon;
 		List<String> steps = Collections.emptyList();
 		Map<String, Integer> skills = Collections.emptyMap();
+		/** The goal to go on with after this one */
+		String then;
 		/** Raise every skill to this */
 		int all;
 		boolean free;

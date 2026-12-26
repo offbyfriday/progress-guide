@@ -1,5 +1,6 @@
 package com.progressguide;
 
+import com.progressguide.GuideData.Choices;
 import com.progressguide.GuideData.Master;
 import com.progressguide.GuideData.Tab;
 import com.progressguide.GuideData.Task;
@@ -12,12 +13,16 @@ import com.progressguide.Page.Block;
 import com.progressguide.Page.Mark;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Turns the guide and the player's state into the pages of each tab.
@@ -26,18 +31,26 @@ class GuideContent
 {
 	/** Lets go of the quest being followed */
 	static final String STOP = "follow:";
+	private static final String MYSTERY_BOX = "item:6199";
 	private static final int SHOWN_STEPS = 10;
 	/** The first four tasks of a streak pay nothing */
 	private static final int FIRST_PAID_TASK = 5;
 
 	final GuideData data;
-	private final DiaryPages diaries;
+	final DiaryPages diaries;
+	final DiaryTracker follow;
 	private final CombatPages combat;
 	private final ProgressPages progress;
 	private final SetupPages setup;
-	private final BossPages bosses;
-	private final QuestPages questing;
+	final BossPages bosses;
+	final QuestPages questing;
 	final Cleanup cleanup;
+	final SidePages side;
+	private final OwnPages own;
+	private final CluePages clues;
+	private final LogPages log;
+	private final Sessions sessions;
+	private final Travel travel;
 
 	GuideContent(GuideData data, StepLibrary library)
 	{
@@ -45,10 +58,17 @@ class GuideContent
 		this.data = data;
 		cleanup = new Cleanup(data, library);
 		diaries = new DiaryPages(data, this);
+		follow = new DiaryTracker(data);
 		combat = new CombatPages(data);
 		progress = new ProgressPages(data);
 		bosses = new BossPages(data, this);
 		questing = new QuestPages(data, this);
+		side = new SidePages(data, this);
+		own = new OwnPages(data, this);
+		clues = new CluePages(data, this);
+		log = new LogPages(data);
+		sessions = new Sessions(library);
+		travel = library.travel;
 	}
 
 	Map<String, List<Page>> build(PlayerState state, long now)
@@ -70,6 +90,7 @@ class GuideContent
 					break;
 				case "Gear":
 					pages.addAll(sets(state));
+					pages.addAll(own.build(state));
 					break;
 				case "Slayer":
 					pages.add(slayer(state));
@@ -87,7 +108,7 @@ class GuideContent
 					Page live = new Page(state.questStep.getQuest(), "Following Now", Mark.NEXT, "quest");
 					getReady(live, Planner.QUEST, state.questStep.getQuest(), state);
 					following(live, state);
-					pages.add(liveStep(live, state.questStep));
+					pages.add(liveStep(live, state.questStep, state));
 				}
 				// Opens on the quest being followed, or else on the next step of the route
 				next = followed != null ? followed : state.questStep == null ? nextStep(state) : null;
@@ -97,9 +118,10 @@ class GuideContent
 				pages.add(setup.empty(state));
 			}
 			String group = pages.isEmpty() ? null : tab.name.equals("Route") ? "Your Route" : tab.name.equals("Gear") ? "Next Upgrades" : null;
-			for (Topic topic : shown(tab, state))
+			for (Topic topic : tab.name.equals(CluePages.TAB) ? tab.topics : shown(tab, state))
 			{
-				pages.add(page(tab.name, topic, group == null ? topic.group : group, topic == next, state, now));
+				String heading = tab.name.equals("Skilling") && sessions.isWaiting(topic, state) ? Sessions.WAITING : topic.group;
+				pages.add(page(tab.name, topic, group == null ? heading : group, topic == next, state, now));
 			}
 			Page aside = tab.name.equals("Route") ? setup.setAside(state.setup) : null;
 			if (aside != null)
@@ -114,6 +136,11 @@ class GuideContent
 				{
 					pages.add(deaths);
 				}
+			}
+			if (tab.name.equals(CluePages.TAB))
+			{
+				pages.addAll(clues.build(state));
+				pages.addAll(log.build(state));
 			}
 			tabs.put(tab.name, pages);
 			if (tab.name.equals("Route"))
@@ -144,8 +171,18 @@ class GuideContent
 		}
 		if (!done && (Loadout.has(topic) || state.questStep != null && covers(topic, state.questStep)))
 		{
-			getReady(page, Planner.key(tab, topic), topic.title, state);
+			String diary = follow.diary(Planner.key(tab, topic));
+			if (diary == null)
+			{
+				getReady(page, Planner.key(tab, topic), topic.title, state);
+			}
+			else
+			{
+				followDiary(page, diary, state);
+				page.text("Open the Full Diary", Palette.ORANGE).icon(Icons.BLANK).action(GuideWindow.OPEN + diary);
+			}
 		}
+		somethingElse(page, topic);
 		quests(page, topic, state);
 		if (topic.title.equals("Bird House Run") && state.birdHousesReady > 0)
 		{
@@ -154,6 +191,7 @@ class GuideContent
 				minutes <= 0 ? Palette.GREEN : Palette.ORANGE);
 		}
 		topic.body.forEach(line -> page.text(line, Palette.TEXT));
+		sessions.show(page, topic, topics(data, "Skilling", state), state);
 		if (topic.id != null && tab.equals("Route"))
 		{
 			page.text("Not Now, Show Me Something Else", Palette.ORANGE).icon(Icons.BLANK).action("setup:skip=" + topic.id);
@@ -163,6 +201,19 @@ class GuideContent
 			}
 		}
 
+		place(page, topic, state);
+		pack(page, "Inventory", Loadout.tools(topic.bring, state), state);
+		gear(page, Loadout.gear(topic, tab.equals("Slayer"), state), state);
+		if (topic.tip != null)
+		{
+			page.heading("Tip").text(topic.tip, Palette.TEXT);
+		}
+		return page;
+	}
+
+	/** Where a topic takes place, what it requires and which of its tasks are done */
+	void place(Page page, Topic topic, PlayerState state)
+	{
 		int kills = topic.loot.stream().mapToInt(name -> state.kills.getOrDefault(name, 0)).sum();
 		if (kills > 0)
 		{
@@ -172,6 +223,7 @@ class GuideContent
 		{
 			page.heading("Best Place").text(topic.where, Palette.TEXT);
 		}
+		travel.show(page, topic, state);
 		if (!topic.rules.isEmpty())
 		{
 			page.heading("Requirements");
@@ -198,17 +250,10 @@ class GuideContent
 				}
 			}
 		}
-		pack(page, "Inventory", Loadout.tools(topic.bring, state), state);
-		gear(page, Loadout.gear(topic, tab.equals("Slayer"), state), state);
-		if (topic.tip != null)
-		{
-			page.heading("Tip").text(topic.tip, Palette.TEXT);
-		}
-		return page;
 	}
 
 	/** The levels and goals of the skills a skilling method trains. False when the names aren't skills. */
-	private boolean skillLevels(Page page, String names, PlayerState state)
+	boolean skillLevels(Page page, String names, PlayerState state)
 	{
 		boolean found = false;
 		for (String skill : names == null ? new String[0] : names.split(", | and "))
@@ -226,7 +271,7 @@ class GuideContent
 	}
 
 	/** The live step when this topic's quest is being followed, or else its quests to pick from */
-	private void quests(Page page, Topic topic, PlayerState state)
+	void quests(Page page, Topic topic, PlayerState state)
 	{
 		if (topic.quests.isEmpty())
 		{
@@ -237,7 +282,7 @@ class GuideContent
 		{
 			following(page, state);
 			page.heading("Do This Now: " + state.questStep.getQuest());
-			liveStep(page, state.questStep);
+			liveStep(page, state.questStep, state);
 		}
 		List<String> left = topic.quests.stream().filter(quest -> !state.finished(quest))
 			.filter(quest -> state.guides.contains(quest) && (!following || !quest.equals(state.questStep.getQuest()))).collect(Collectors.toList());
@@ -266,23 +311,82 @@ class GuideContent
 	/** The line that makes something the plan, green while it is. Clicking it again leaves nothing to get ready for. */
 	void getReady(Page page, String key, String title, PlayerState state)
 	{
+		getReady(page, key, title, "Get Ready for This", state);
+	}
+
+	/** The switch for a whole diary, with what to do now while it is on */
+	void followDiary(Page page, String diary, PlayerState state)
+	{
+		getReady(page, Planner.DIARY + diary, DiaryTracker.title(diary), "Follow This Diary", state);
+		if (state.diaryStep != null && state.diaryStep.getQuest().equals(DiaryTracker.title(diary)))
+		{
+			follow.show(page, state.diaryStep);
+		}
+	}
+
+	private void getReady(Page page, String key, String title, String label, PlayerState state)
+	{
 		// The current quest and Slayer task go by themselves, so that the next one takes over when they are done
 		String pick = state.offers.stream().filter(offer -> offer.title.equals(title) && List.of(Planner.QUEST, Planner.SLAYER).contains(offer.pick))
 			.findFirst().map(offer -> offer.pick).orElse(key);
 		// Two pages can have the same name, like a monster to slay and to farm
-		boolean on = state.plan != null && state.plan.title.equals(title) && List.of(key, pick).contains(state.plan.pick);
-		page.text("Get Ready for This", on ? Palette.GREEN : Palette.ORANGE).icon(data.itemIcon("Looting bag"))
+		boolean on = state.plan != null && state.plan.title.equals(title) && (List.of(key, pick).contains(state.plan.pick) || key.startsWith(Planner.DIARY));
+		page.text(label, on ? Palette.GREEN : Palette.ORANGE).icon(data.itemIcon("Looting bag"))
 			.action("plan:" + (on ? Planner.OFF : pick));
+		if (!key.startsWith(Planner.OWN))
+		{
+			own.choose(page, key, title, state);
+		}
+	}
+
+	/** Other ways to train the same: a random one, or one from a list */
+	void somethingElse(Page page, Topic topic)
+	{
+		if (topic.choices == null)
+		{
+			return;
+		}
+		Choices choices = topic.choices;
+		List<String> others = choices.ways.keySet().stream().filter(way -> !way.equals(choices.now)).collect(Collectors.toList());
+		String random = others.get(ThreadLocalRandom.current().nextInt(others.size()));
+		page.text("Roll Something Random", Palette.ORANGE).icon(MYSTERY_BOX).action(swap(topic, random));
+		Page list = new Page("", null, Mark.NONE, null);
+		choices.ways.forEach((way, text) ->
+		{
+			boolean on = way.equals(choices.now);
+			list.text(text, on ? Palette.YELLOW : Palette.TEXT).icon(on ? "pick:on" : "pick:off").action(swap(topic, way));
+		});
+		page.text("Choose Something Else", Palette.ORANGE).icon(Icons.BLANK).details(list.blocks);
+	}
+
+	/** Choosing what the guide shows by itself leaves the choice to the guide again */
+	private static String swap(Topic topic, String way)
+	{
+		return "swap:" + String.join("/", topic.choices.key, topic.title, way.equals(topic.choices.usual) ? "" : way, way);
+	}
+
+	/** Names on the Gear tab that a loadout of the player's own can't have */
+	Set<String> gearTitles(PlayerState state)
+	{
+		Set<String> titles = new HashSet<>(OwnPages.TAKEN);
+		data.topics("Gear").forEach(topic -> titles.add(topic.title));
+		topics(data, "Gear", state).forEach(topic -> titles.add(topic.title));
+		return titles;
 	}
 
 	/** What to take for the plan, and what of it is still in the bank */
-	private Page ready(PlayerState state)
+	Page ready(PlayerState state)
 	{
 		Loadout plan = state.plan;
 		Page page = new Page(GuideWindow.PLAN, null, Mark.NONE, data.itemIcon("Looting bag"));
 		if (plan == null)
 		{
 			state.offers.forEach(offer -> page.heading(offer.offer).text(offer.title, Palette.ORANGE).icon(offer.icon).action("plan:" + offer.pick));
+			if (!state.own.list.isEmpty())
+			{
+				page.heading(OwnPages.GROUP);
+				state.own.list.forEach(loadout -> page.text(loadout.name, Palette.ORANGE).icon(loadout.icon(data)).action("plan:" + Planner.OWN + loadout.id));
+			}
 			return page.heading("Anything Else").text("Skilling, Slayer, quest, gear, diary, boss and drop pages have \"Get Ready for This\" to click.", Palette.MUTED);
 		}
 		page.text(plan.title, Palette.YELLOW).icon(plan.icon);
@@ -290,7 +394,16 @@ class GuideContent
 		{
 			page.text(plan.danger, plan.safe ? Palette.GREEN : Palette.RED);
 		}
+		page.text(plan.warning, Palette.RED);
 		getReady(page, plan.pick, plan.title, state);
+		packing(page, state);
+		return page;
+	}
+
+	/** The trips of the plan, and where everything for it is */
+	void packing(Page page, PlayerState state)
+	{
+		Loadout plan = state.plan;
 		if (plan.parts.size() > 1)
 		{
 			page.heading("Which Trip?");
@@ -298,14 +411,19 @@ class GuideContent
 				.icon(part.equals(plan.part) ? "pick:on" : "pick:off").action("part:" + part));
 		}
 		entries(page, "Still to Take", plan.at(Place.BANKED, state), state, entry -> page.text(entry.getText(), Palette.TEXT));
-		entries(page, "Not in Your Bank", plan.at(Place.MISSING, state), state, entry -> page.text(entry.getText(), Palette.RED));
+		entries(page, "Not in Your Bank", plan.at(Place.MISSING, state), state, entry -> page.text(entry.getText(), Palette.RED).howTo(howToGet(entry, state)));
 		entries(page, "On You", plan.at(Place.CARRIED, state), state, entry -> page.struck(entry.getText(), false));
 		if (!plan.notes().isEmpty())
 		{
 			page.heading("Good to Know");
 			plan.notes().forEach(note -> page.text(note.getText(), Palette.MUTED));
 		}
-		return page;
+	}
+
+	/** The quest the plan is for, or null */
+	private static String planned(PlayerState state)
+	{
+		return state.quests.containsKey(state.plan.title) ? state.plan.title : null;
 	}
 
 	private void entries(Page page, String heading, List<Entry> entries, PlayerState state, Consumer<Entry> add)
@@ -382,7 +500,7 @@ class GuideContent
 		return step == null ? null : topics.stream().filter(topic -> covers(topic, step)).findFirst().orElse(null);
 	}
 
-	static Page liveStep(Page page, QuestStepInfo step)
+	Page liveStep(Page page, QuestStepInfo step, PlayerState state)
 	{
 		page.text(step.getPart(), Palette.MUTED);
 		step.getSteps().forEach(line -> page.text(line, Palette.YELLOW));
@@ -403,6 +521,7 @@ class GuideContent
 				else
 				{
 					page.text(need.getText(), need.getHeld() == QuestStepInfo.Held.NO ? Palette.RED : Palette.TEXT);
+					page.howTo(need.getHeld() == QuestStepInfo.Held.NO ? data.howToGet(Loadout.Entry.item(need.getText(), List.of(need.getText()), 1), step.getQuest(), state) : null);
 				}
 			}
 		}
@@ -412,6 +531,17 @@ class GuideContent
 			step.getNext().forEach(line -> page.text(line, Palette.MUTED));
 		}
 		return page;
+	}
+
+	/** How to get an entry of the plan */
+	HowToGet howToGet(Loadout.Entry entry, PlayerState state)
+	{
+		return data.howToGet(entry, planned(state), state);
+	}
+
+	HowToGet howToGet(String rule, PlayerState state)
+	{
+		return data.howToGet(rule, state);
 	}
 
 	void requirement(Page page, String rule, PlayerState state)
@@ -425,7 +555,7 @@ class GuideContent
 		{
 			page.text(requirement.getText(), requirement.getColor());
 		}
-		page.icon(data.ruleIcon(rule));
+		page.icon(data.ruleIcon(rule)).howTo(data.howToGet(rule, state));
 	}
 
 	void pack(Page page, String heading, List<String> tokens, PlayerState state)
@@ -448,7 +578,8 @@ class GuideContent
 					break;
 				case MISSING:
 					// Before the bank has been seen, nothing can be called missing
-					page.text(item.getText(), state.bankKnown ? Palette.RED : Palette.TEXT);
+					page.text(item.getText(), state.bankKnown ? Palette.RED : Palette.TEXT)
+						.howTo(PackItem.isItem(token) ? data.howToGet(PackItem.names(token), PackItem.amount(token), state) : data.howToGet(List.of(PackItem.plain(item.getText())), 1, state));
 					break;
 				case FOUND:
 					page.text(item.getText() + " (found on the way)", Palette.MUTED);
@@ -500,11 +631,12 @@ class GuideContent
 		state.gear.sets().forEach((set, picks) ->
 		{
 			String name = set.substring(0, 1).toUpperCase(Locale.ROOT) + set.substring(1);
-			Page page = new Page(name, "Your Loadouts", Mark.NONE, "skill:" + (set.equals("melee") ? "Attack" : name)).heading("Click to Swap");
+			Page page = new Page(name, OwnPages.GROUP, Mark.NONE, "skill:" + (set.equals("melee") ? "Attack" : name)).heading("Click to Swap");
 			for (Pick pick : picks)
 			{
 				String item = PackItem.itemName(pick.getToken());
-				page.text(item, state.count(item) > 0 ? Palette.TEXT : Palette.RED).icon(data.itemIcon(item)).details(swaps(pick, state));
+				page.text(item, state.count(item) > 0 ? Palette.TEXT : Palette.RED).icon(data.itemIcon(item)).details(swaps(pick, state))
+					.howTo(state.count(item) > 0 ? null : data.howToGet(List.of(item), 1, state));
 			}
 			page.heading("Play Style");
 			for (PlayStyle style : PlayStyle.values())
@@ -578,11 +710,13 @@ class GuideContent
 		switch (tab)
 		{
 			case "Route":
-				return state.route.steps;
+				return new DiaryTracker(data).route(state.route.steps, state);
 			case "Skilling":
 				return state.route.training;
 			case "Gear":
 				return state.route.gear;
+			case CluePages.TAB:
+				return Stream.concat(data.topics(tab).stream(), CluePages.topics(data, state).stream()).collect(Collectors.toList());
 			default:
 				return data.topics(tab);
 		}
@@ -590,7 +724,8 @@ class GuideContent
 
 	private List<Topic> shown(Tab tab, PlayerState state)
 	{
-		return shown(topics(data, tab.name, state), tab.name);
+		List<Topic> topics = shown(topics(data, tab.name, state), tab.name);
+		return tab.name.equals("Skilling") ? sessions.sorted(topics, state) : topics;
 	}
 
 	/** A list of steps or gear can be longer than what fits */

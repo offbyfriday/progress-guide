@@ -123,6 +123,10 @@ class DiaryPages
 		page.back = ALL;
 		page.aside = overview(level, state);
 		page.text(done == size ? "All " + size + " tasks done" : done + " of " + size + " tasks done", done == size ? Palette.GREEN : Palette.YELLOW);
+		if (done < size)
+		{
+			content.followDiary(page, page.title, state);
+		}
 		page.heading("Tasks");
 		for (int i = 0; i < level.tasks.size(); i++)
 		{
@@ -133,16 +137,32 @@ class DiaryPages
 				continue;
 			}
 			page.text(task.text, Palette.TEXT).details(kit(task, Planner.key(page.title, i), state));
-			List<Span> needs = new ArrayList<>();
-			for (String rule : task.rules)
-			{
-				Requirement need = Requirement.check(rule, state);
-				needs.add(new Span(need.getText(), need.getColor(), need.isMet()));
-			}
-			page.spans(needs);
-			note(page, task.note, state);
+			needs(page, task, state);
 		}
 		return page;
+	}
+
+	private void needs(Page page, DiaryTask task, PlayerState state)
+	{
+		List<Span> needs = new ArrayList<>();
+		for (String rule : task.rules)
+		{
+			Requirement need = Requirement.check(rule, state);
+			needs.add(new Span(need.getText(), need.getColor(), need.isMet(), content.howToGet(rule, state)));
+		}
+		page.spans(needs);
+		note(page, task.note, state);
+	}
+
+	/** What a task takes, for the sidebar */
+	void about(Page page, DiaryTask task, PlayerState state)
+	{
+		page.heading("Requirements");
+		needs(page, task, state);
+		if (task.tip != null)
+		{
+			page.heading("Tip").text(task.tip, Palette.TEXT);
+		}
 	}
 
 	private static void note(Page page, String note, PlayerState state)
@@ -161,6 +181,11 @@ class DiaryPages
 	{
 		Page kit = new Page("", null, Mark.NONE, null);
 		content.getReady(kit, key, task.text, state);
+		if (!task.steps.isEmpty())
+		{
+			kit.heading("Steps");
+			task.steps.forEach(step -> kit.text(step, Palette.TEXT));
+		}
 		content.pack(kit, "Inventory", Loadout.tools(task.bring, state), state);
 		content.gear(kit, Loadout.gear(task, state), state);
 		if (task.tip != null)

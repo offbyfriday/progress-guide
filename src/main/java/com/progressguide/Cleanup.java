@@ -39,6 +39,7 @@ class Cleanup
 			use(method.bring, used);
 			use(method.wear, used);
 		});
+		use(new ArrayList<>(library.travel.items()), used);
 		data.tabs.stream().flatMap(tab -> tab.topics.stream()).forEach(this::use);
 		data.diaries.stream().flatMap(region -> region.levels.stream()).flatMap(level -> level.tasks.stream()).forEach(task ->
 		{

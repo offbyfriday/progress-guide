@@ -183,13 +183,13 @@ class BossPages
 	}
 
 	/** Best first. What the player has is crossed out in a plain color, as everywhere. */
-	private static List<Span> owned(List<String> items, PlayerState state)
+	private List<Span> owned(List<String> items, PlayerState state)
 	{
 		List<Span> spans = new ArrayList<>();
 		for (String item : items)
 		{
 			boolean have = state.count(item) > 0;
-			spans.add(new Span(item, have ? Palette.MUTED : Palette.TEXT, have));
+			spans.add(new Span(item, have ? Palette.MUTED : Palette.TEXT, have, have ? null : data.howToGet(List.of(item), 1, state)));
 		}
 		return spans;
 	}
@@ -213,6 +213,17 @@ class BossPages
 		rules(page, "Lowest Gear (Estimate)", guide.have, state);
 		rules(page, "Recommended Levels", guide.levels, state);
 		return page;
+	}
+
+	/** The whole fight but its gear, for the sidebar */
+	void about(Page page, String name, PlayerState state)
+	{
+		BossGuide guide = data.bossGuide(name);
+		page.blocks.addAll(overview(data.bosses.stream().filter(boss -> boss.name.equals(name)).findFirst().orElse(null), guide, state).blocks);
+		way(page, guide, state);
+		page.heading("Good to Know");
+		guide.notes.forEach(note -> page.text("- " + note, Palette.TEXT));
+		page.text("Read About the Fight on the Wiki", Palette.ORANGE).icon(Icons.BLANK).action(GuideWindow.WIKI + guide.bosses.get(0));
 	}
 
 	private void rules(Page page, String heading, List<String> rules, PlayerState state)

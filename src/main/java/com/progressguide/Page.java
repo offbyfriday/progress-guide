@@ -32,6 +32,21 @@ class Page
 		String text;
 		Color color;
 		boolean strike;
+		/** How to get this item, for one the player lacks. Null for anything else. */
+		HowToGet howTo;
+
+		Span(String text, Color color, boolean strike)
+		{
+			this(text, color, strike, null);
+		}
+
+		Span(String text, Color color, boolean strike, HowToGet howTo)
+		{
+			this.text = text;
+			this.color = color;
+			this.strike = strike;
+			this.howTo = howTo;
+		}
 	}
 
 	@Value
@@ -88,6 +103,10 @@ class Page
 		SortedMap<String, Integer> points;
 		/** Shown under this line after a click on it, or null */
 		List<Block> details;
+		/** Whether the details show before any click */
+		boolean open;
+		/** How to get the item on this line, for one the player lacks. Shown beside the mouse, and in full after a click. */
+		HowToGet howTo;
 	}
 
 	final String title;
@@ -100,6 +119,8 @@ class Page
 	Page aside;
 	/** The page Back goes to */
 	String back;
+	/** What the X beside the title does. Null for no X. */
+	String close;
 	/** Whether the side menu lists this page */
 	boolean listed = true;
 
@@ -136,6 +157,18 @@ class Page
 	Page details(List<Block> details)
 	{
 		return details.isEmpty() ? this : change(last().toBuilder().details(details).build());
+	}
+
+	/** Shows the details of the block added last from the start */
+	Page open()
+	{
+		return change(last().toBuilder().open(true).build());
+	}
+
+	/** Tells how to get the item in the block added last. Null does nothing. */
+	Page howTo(HowToGet howTo)
+	{
+		return howTo == null ? this : change(last().toBuilder().howTo(howTo).build());
 	}
 
 	Page heading(String text)

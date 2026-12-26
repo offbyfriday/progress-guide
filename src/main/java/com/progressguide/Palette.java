@@ -16,6 +16,8 @@ final class Palette
 	static final Color ROW_OPEN = new Color(0x6B5D49);
 	static final Color EDGE_DARK = new Color(0x1C1812);
 	static final Color EDGE_LIGHT = new Color(0x74674F);
+	/** Behind a heading that opens and closes */
+	static final Color SECTION = new Color(0x1E1E1E);
 	static final Color TRACK = new Color(0x2A241B);
 	/** A bar that is full because everything in it is completed */
 	static final Color FILL_DONE = new Color(0x2F6B2C);

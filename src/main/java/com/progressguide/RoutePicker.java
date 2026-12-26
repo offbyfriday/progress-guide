@@ -1,9 +1,11 @@
 package com.progressguide;
 
+import com.progressguide.GuideData.Choices;
 import com.progressguide.GuideData.SkillGoal;
 import com.progressguide.GuideData.Topic;
 import com.progressguide.StepLibrary.Goal;
 import com.progressguide.StepLibrary.Method;
+import com.progressguide.StepLibrary.Session;
 import com.progressguide.StepLibrary.Step;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,6 +58,7 @@ class RoutePicker
 	}
 
 	private final StepLibrary library;
+	private final Sessions sessions;
 	/** Steps that are done as soon as a quest is started, by quest */
 	private final Map<String, String> starts = new HashMap<>();
 	private String lastKey;
@@ -64,6 +67,7 @@ class RoutePicker
 	RoutePicker(StepLibrary library)
 	{
 		this.library = library;
+		sessions = new Sessions(library);
 		library.steps.stream().filter(step -> step.doneWhen.size() == 1 && step.doneWhen.get(0).startsWith("begun:"))
 			.forEach(step -> starts.put(step.doneWhen.get(0).substring(6), step.id));
 	}
@@ -73,13 +77,16 @@ class RoutePicker
 	{
 		Set<String> done = library.steps.stream().filter(step -> isDone(step, state)).map(step -> step.id).collect(Collectors.toSet());
 		Account account = setup.as == null ? state.account : setup.as;
-		String key = List.of(String.valueOf(setup.goal), String.valueOf(setup.care), String.valueOf(setup.attention), setup.skipped, account,
+		String key = List.of(String.valueOf(setup.goal), String.valueOf(setup.care), String.valueOf(setup.attention), setup.skipped, setup.training, sessions.ready(state), state.bankKnown, account,
 			state.account, state.member, state.levels, state.questPoints, state.kudos, state.quests, new java.util.TreeSet<>(done)).toString();
 		if (!key.equals(lastKey))
 		{
 			last = setup.isComplete() ? new Run(state, setup, account, done).route() : new Route();
 			lastKey = key;
 		}
+		library.travel.apply(last.packed, state);
+		library.travel.apply(last.training, state);
+		library.travel.apply(last.steps, state);
 		return last;
 	}
 
@@ -646,6 +653,7 @@ class RoutePicker
 		private Topic topic(Training training)
 		{
 			boolean combat = training.skill.equals("Combat");
+			List<String> skills = combat ? MELEE : List.of(training.skill);
 			List<Method> methods = methods(combat ? "Strength" : training.skill);
 			Topic topic = methods.isEmpty() ? new Topic() : topic(methods.get(0));
 			topic.id = "train:" + training.skill;
@@ -665,6 +673,7 @@ class RoutePicker
 			}
 			body.addAll(topic.body.stream().skip(1).collect(Collectors.toList()));
 			topic.body = body;
+			topic.choices = methods.isEmpty() ? null : choices(skills, methods.get(0));
 			topic.tip = methods.size() < 2 ? null : "Or try " + methods.get(1).title + ". " + methods.get(1).how;
 			return topic;
 		}
@@ -674,6 +683,7 @@ class RoutePicker
 			Topic topic = new Topic();
 			topic.id = "method:" + method.title;
 			topic.title = method.title;
+			topic.way = method.title;
 			topic.icon = "skill:" + method.skills.get(0);
 			topic.group = GROUPS.get(method.attention);
 			topic.where = method.where;
@@ -688,8 +698,34 @@ class RoutePicker
 			return topic;
 		}
 
-		/** The ways to train a skill from here, best first */
+		/** The ways to train a skill from here, best first. What the player chose goes before that. */
 		private List<Method> methods(String skill)
+		{
+			List<Method> methods = usual(skill);
+			String chosen = setup.training.get(skill);
+			return methods.stream().sorted(Comparator.comparing(method -> !method.title.equals(chosen))).collect(Collectors.toList());
+		}
+
+		/** What else there is for these skills. Null when there is only one way. */
+		private Choices choices(List<String> skills, Method now)
+		{
+			Choices choices = new Choices();
+			choices.key = String.join("+", skills);
+			choices.now = now.title;
+			for (String skill : skills)
+			{
+				List<Method> methods = usual(skill);
+				choices.usual = choices.usual == null ? methods.get(0).title : choices.usual;
+				for (Method method : methods)
+				{
+					List<String> trains = skills.stream().filter(method.skills::contains).collect(Collectors.toList());
+					choices.ways.putIfAbsent(method.title, trains.size() == skills.size() ? method.title : method.title + ": " + String.join(", ", trains));
+				}
+			}
+			return choices.ways.size() < 2 ? null : choices;
+		}
+
+		private List<Method> usual(String skill)
 		{
 			int level = level(skill);
 			return library.methods.stream()
@@ -709,7 +745,15 @@ class RoutePicker
 		private double misfit(Method method)
 		{
 			double distance = method.attention == QUICK_JOB ? 2.5 : setup.attention.level < 0 ? 0 : Math.abs(method.attention - setup.attention.level);
-			return distance * 3 - method.low / 25.0 - (method.main ? 2 : 0) - (method.once != null ? 10 : 0);
+			return distance * 3 - method.low / 25.0 - (method.main ? 2 : 0) - (method.once != null ? 10 : 0) + (method.extra ? 100 : 0) + stock(method);
+		}
+
+		/** Gathering comes first while there isn't enough for a good session, and using it up once there is */
+		private int stock(Method method)
+		{
+			Session uses = sessions.of(method.title, state);
+			Session fills = sessions.filledBy(method.title, state);
+			return uses != null && !Sessions.isReady(uses, state) ? 1 : fills != null && !fills.ways.isEmpty() && fills.skill.equals("Cooking") && !Sessions.isReady(fills, state) ? -4 : 0;
 		}
 
 		/** The best way to train each skill now, and the quick jobs worth doing beside it */
@@ -730,6 +774,7 @@ class RoutePicker
 				Topic topic = topic(entry.getKey());
 				topic.subtitle = String.join(", ", entry.getValue());
 				topic.icon = "skill:" + entry.getValue().get(0);
+				topic.choices = entry.getKey().attention == QUICK_JOB ? null : choices(entry.getValue(), entry.getKey());
 				return topic;
 			}).collect(Collectors.toList());
 		}

@@ -1,5 +1,6 @@
 package com.progressguide;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,6 +23,8 @@ class PlayerState
 	/** Whether members' content is open to them */
 	boolean member = true;
 	Setup setup = new Setup();
+	/** Where the house is, as the game counts the places. 0 without one. */
+	int house;
 	/** What the guide picked for this player */
 	Route route = new Route();
 	/** Finished diaries, as Varrock:Easy */
@@ -30,6 +33,8 @@ class PlayerState
 	final Map<Integer, Integer> varbits = new HashMap<>();
 	/** The step of the quest being followed, or null */
 	QuestStepInfo questStep;
+	/** What to do now for the diary that is switched on, or null */
+	QuestStepInfo diaryStep;
 	/** The quest open in the Questing half of the Route tab, and its guide. Null for none. */
 	String openQuest;
 	QuestGuide questGuide;
@@ -45,6 +50,8 @@ class PlayerState
 	List<Loadout> offers = Collections.emptyList();
 	/** Swaps gear for the best the player owns. Null leaves every list as it was written. */
 	GearPicker gear;
+	/** The loadouts the player made */
+	OwnLoadouts own = new OwnLoadouts();
 	/** Items the player moved out of, or into, the bank cleanup */
 	Set<String> cleanupPicks = Collections.emptySet();
 	/** XP per hour of the skills being trained */
@@ -53,7 +60,7 @@ class PlayerState
 	List<Timer> patches = Collections.emptyList();
 	/** Daily freebies this character has unlocked, true when today's is still there */
 	final Map<String, Boolean> dailies = new LinkedHashMap<>();
-	private Map<String, Integer> owned;
+	private volatile Map<String, Integer> owned;
 	/** The quests that have a guide */
 	Set<String> guides = Collections.emptySet();
 	private static final Pattern JEWELLERY = Pattern.compile(".*(ring|necklace|amulet|bracelet|pendant|glory|brooch).*\\(\\d\\)");
@@ -70,6 +77,16 @@ class PlayerState
 	final Set<Integer> combatTasks = new HashSet<>();
 	final Map<String, Integer> kills = new HashMap<>();
 	final Map<String, Integer> bossKills = new HashMap<>();
+	/** Clue scrolls completed, by kind */
+	final Map<String, Integer> clues = new HashMap<>();
+	/** The collection log. Null while the game hasn't said what is in it. */
+	CollectionLog log;
+	int logCount;
+	int logSize;
+	/** How many items the player has and how many there are, for each tab of the log */
+	final List<int[]> logTabs = new ArrayList<>();
+	/** The newest items in the log, by id, newest first */
+	final Map<Integer, String> logLatest = new LinkedHashMap<>();
 	/** The checks of the diary tasks the game says are done */
 	final Set<String> diaryTasks = new HashSet<>();
 	/** Ids of the places unlocked, whether ticked or read from the game */
@@ -116,8 +133,10 @@ class PlayerState
 	{
 		if (owned == null)
 		{
-			owned = new HashMap<>(bank);
-			carried.forEach((item, amount) -> owned.merge(item, amount, Integer::sum));
+			// The sidebar can ask at the same moment as the game, so nobody gets to see half of it
+			Map<String, Integer> all = new HashMap<>(bank);
+			carried.forEach((item, amount) -> all.merge(item, amount, Integer::sum));
+			owned = all;
 		}
 		return owned;
 	}
